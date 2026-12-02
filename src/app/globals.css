@@ -1,0 +1,1321 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Semantic design tokens. Components reference roles (surface, muted, border)
+ * rather than raw colours, so density and palette are adjustable in one place.
+ * Light and dark palettes share the same roles; `.dark` on `html` swaps them.
+ *
+ * MannaiOnline Home Appliances: pale green workspace, white surfaces, deep forest ink and leaf-green primary
+ * actions. Roles stay stable; `.dark` swaps the same roles for a dark palette.
+ */
+:root {
+  --radius: 0.625rem;
+  --accent-h: 110;
+  --accent-s: 82;
+  --accent-l: 40;
+  --accent-a: 1;
+  --accent-hue: var(--accent-h);
+  --accent-fg-light: #ffffff;
+  --accent-fg-dark: #14261a;
+
+  --brand-from: #0a3d0c;
+  --brand-to: #0f5210;
+
+  --background: #f7faf5;
+  --foreground: #14261a;
+
+  --surface: #ffffff;
+  --surface-foreground: #14261a;
+  --surface-muted: #ecf5e7;
+
+  --card: #ffffff;
+  --card-foreground: #14261a;
+
+  --popover: #ffffff;
+  --popover-foreground: #14261a;
+
+  --primary: #1f7a0c;
+  --primary-foreground: var(--accent-fg-light);
+  --primary-hover: #155c08;
+
+  --secondary: #ecf5e7;
+  --secondary-foreground: #0a3d0c;
+
+  --muted: #ecf5e7;
+  --muted-foreground: #64748b;
+
+  --accent: #ecf5e7;
+  --accent-foreground: #0a3d0c;
+
+  --destructive: oklch(0.55 0.19 26);
+  --destructive-foreground: oklch(0.99 0.005 26);
+
+  --success: oklch(0.5 0.14 145);
+  --success-foreground: oklch(0.99 0.005 145);
+
+  --warning: oklch(0.72 0.14 75);
+  --warning-foreground: oklch(0.28 0.04 75);
+
+  --info: hsl(var(--accent-h) calc(var(--accent-s) * 1%) calc(var(--accent-l) * 1%));
+  --info-foreground: var(--accent-fg-light);
+
+  --border: #dae8d3;
+  --input: #dae8d3;
+  --ring: #1f7a0c;
+
+  /* Light admin rail — white navigation surface on the pale green workspace */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #14261a;
+  --sidebar-muted-foreground: #64748b;
+  --sidebar-accent: #ecf5e7;
+  --sidebar-accent-foreground: #0a3d0c;
+  --sidebar-active: #1f7a0c;
+  --sidebar-active-foreground: #ffffff;
+  --sidebar-border: #dae8d3;
+
+  --elevation-card: 0 1px 2px rgb(10 61 12 / 0.05);
+  --elevation-float: 0 10px 24px -14px rgb(10 61 12 / 0.16);
+
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.16 0.02 145);
+  --foreground: oklch(0.94 0.012 145);
+
+  --surface: oklch(0.19 0.022 145);
+  --surface-foreground: oklch(0.94 0.012 145);
+  --surface-muted: oklch(0.18 0.02 145);
+
+  --card: oklch(0.21 0.024 145);
+  --card-foreground: oklch(0.94 0.012 145);
+
+  --popover: oklch(0.21 0.024 145);
+  --popover-foreground: oklch(0.94 0.012 145);
+
+  --primary: hsl(
+    var(--accent-h) calc(var(--accent-s) * 1%) calc(min(72, var(--accent-l) + 18) * 1%) / var(--accent-a)
+  );
+  --primary-foreground: var(--accent-fg-dark);
+  --primary-hover: hsl(
+    var(--accent-h) calc(var(--accent-s) * 1%) calc(min(78, var(--accent-l) + 26) * 1%) / var(--accent-a)
+  );
+
+  --secondary: oklch(0.25 0.025 145);
+  --secondary-foreground: oklch(0.92 0.01 145);
+
+  --muted: oklch(0.25 0.022 145);
+  --muted-foreground: oklch(0.72 0.02 145);
+
+  --accent: oklch(0.27 0.03 145);
+  --accent-foreground: oklch(0.94 0.012 145);
+
+  --destructive: oklch(0.68 0.18 26);
+  --destructive-foreground: oklch(0.99 0.005 26);
+
+  --success: oklch(0.7 0.12 155);
+  --success-foreground: oklch(0.18 0.04 155);
+
+  --warning: oklch(0.8 0.13 75);
+  --warning-foreground: oklch(0.22 0.05 75);
+
+  --info: hsl(
+    var(--accent-h) calc(var(--accent-s) * 1%) calc(min(72, var(--accent-l) + 18) * 1%)
+  );
+  --info-foreground: var(--accent-fg-dark);
+
+  --border: oklch(0.32 0.025 145);
+  --input: oklch(0.32 0.025 145);
+  --ring: hsl(
+    var(--accent-h) calc(var(--accent-s) * 1%) calc(min(72, var(--accent-l) + 18) * 1%)
+  );
+
+  /* Deep green rail — matches the control-panel sidebar */
+  --sidebar: oklch(0.18 0.045 145);
+  --sidebar-foreground: oklch(0.9 0.012 145);
+  --sidebar-muted-foreground: oklch(0.68 0.02 145);
+  --sidebar-accent: oklch(0.26 0.05 145);
+  --sidebar-accent-foreground: oklch(0.97 0.008 145);
+  --sidebar-active: hsl(
+    var(--accent-h) calc(var(--accent-s) * 1%) calc(min(58, var(--accent-l) + 8) * 1%)
+  );
+  --sidebar-active-foreground: var(--accent-fg-dark);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+
+  --elevation-card:
+    0 1px 2px oklch(0 0 0 / 0.28),
+    0 12px 28px -14px oklch(0 0 0 / 0.45);
+  --elevation-float:
+    0 18px 48px -18px oklch(0 0 0 / 0.58);
+}
+
+@theme inline {
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), Sora, ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-muted: var(--surface-muted);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --shadow-card: var(--elevation-card);
+  --shadow-float: var(--elevation-float);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+}
+
+/* Motion is functional only: it signals that a surface opened or closed. */
+@theme {
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-fade-out: fade-out 120ms ease-in;
+  --animate-scale-in: scale-in 150ms ease-out;
+  --animate-scale-out: scale-out 120ms ease-in;
+  --animate-slide-in-left: slide-in-left 200ms ease-out;
+  --animate-slide-out-left: slide-out-left 180ms ease-in;
+  --animate-slide-in-top: slide-in-top 140ms ease-out;
+  --animate-sidebar-item-in: sidebar-item-in 320ms ease-out both;
+  --animate-sidebar-indicator: sidebar-indicator 220ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes scale-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes slide-out-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-top {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes sidebar-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes sidebar-indicator {
+    from {
+      opacity: 0;
+      transform: scaleY(0.35);
+    }
+    to {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  /* A visible focus ring is an accessibility requirement, not a style choice. */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+@utility brand-fill {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  background-image: none;
+}
+
+@utility brand-glow {
+  box-shadow: none;
+}
+
+.dark .brand-glow {
+  box-shadow: none;
+}
+
+@utility app-canvas {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(
+      ellipse 90% 50% at 0% 0%,
+      color-mix(in oklch, var(--primary) 5%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, oklch(0.985 0.003 145) 0%, var(--color-background) 18%);
+}
+
+@utility workspace-branch-chip {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--primary) 36%, var(--border));
+  background-color: color-mix(in oklch, var(--primary) 10%, var(--surface));
+  background-image:
+    radial-gradient(
+      ellipse 130% 180% at 0% 40%,
+      color-mix(in oklch, var(--primary) 28%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 100% 140% at 100% 80%,
+      color-mix(in oklch, var(--sidebar-active) 18%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--primary) 8%, var(--surface)) 0%,
+      color-mix(in oklch, var(--primary) 14%, var(--surface)) 100%
+    );
+  color: var(--foreground);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 70%, transparent),
+    0 1px 2px color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+.dark .workspace-branch-chip {
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  background-color: color-mix(in oklch, var(--primary) 16%, var(--surface));
+  background-image:
+    radial-gradient(
+      ellipse 130% 180% at 0% 40%,
+      color-mix(in oklch, var(--primary) 34%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 100% 140% at 100% 80%,
+      color-mix(in oklch, var(--sidebar-active) 24%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--primary) 12%, var(--surface)) 0%,
+      color-mix(in oklch, var(--primary) 20%, var(--surface)) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 8%, transparent),
+    0 1px 2px color-mix(in oklch, var(--primary) 20%, transparent);
+}
+
+@utility workspace-branch-mark {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  background-image: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in oklch, white 30%, transparent),
+    transparent 58%
+  );
+  box-shadow: inset 0 -1px 1px color-mix(in oklch, black 18%, transparent);
+}
+
+.workspace-branch-mark svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--primary-foreground) !important;
+  stroke: currentColor;
+}
+
+.dark .app-canvas {
+  background-color: var(--color-background);
+  background-image:
+    radial-gradient(
+      ellipse 80% 40% at 0% 0%,
+      color-mix(in oklch, var(--primary) 10%, transparent),
+      transparent 55%
+    );
+}
+
+@utility sidebar-canvas {
+  background-color: var(--sidebar);
+}
+
+@layer components {
+  .app-chrome-sidebar {
+    position: relative;
+    overflow: hidden;
+    color: var(--sidebar-accent-foreground);
+    background-color: var(--sidebar);
+    border-color: var(--sidebar-border);
+    border-right-width: 1px;
+  }
+
+  /* Light professional top bar — content chrome, not another navy strip */
+  .app-chrome-header {
+    position: relative;
+    z-index: 30;
+    color: var(--foreground);
+    background-color: color-mix(in oklch, var(--card) 88%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .app-chrome-header .app-chrome-crumb {
+    color: var(--muted-foreground);
+  }
+
+  .app-chrome-header .app-chrome-crumb:hover {
+    color: var(--foreground);
+  }
+
+  .app-chrome-header .app-chrome-crumb:focus-visible {
+    --tw-ring-color: color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+
+  .app-chrome-header .app-chrome-crumb-current {
+    color: var(--foreground);
+  }
+
+  .app-chrome-header .app-chrome-crumb-sep {
+    color: var(--border);
+  }
+
+  .app-chrome-header .workspace-branch-chip {
+    height: 2.25rem;
+    max-width: 14rem;
+    border-radius: 0.625rem;
+    border: 1px solid var(--border);
+    background-color: var(--card);
+    background-image: none;
+    padding-inline: 0.45rem 0.6rem;
+    color: var(--foreground);
+    box-shadow: none;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .app-chrome-header .workspace-branch-chip:hover {
+    border-color: color-mix(in oklch, var(--primary) 45%, var(--border));
+    background-color: color-mix(in oklch, var(--primary) 8%, var(--card));
+    color: var(--foreground);
+    box-shadow: none;
+  }
+
+  .app-chrome-header .workspace-branch-chip .workspace-branch-mark svg {
+    color: var(--primary-foreground);
+  }
+
+  .app-chrome-header .workspace-branch-chip [data-slot="select-icon"] svg,
+  .app-chrome-header .workspace-branch-chip > svg:last-child {
+    color: var(--muted-foreground);
+    transition: color 0.2s ease;
+  }
+
+  .app-chrome-header .workspace-branch-chip:hover [data-slot="select-icon"] svg,
+  .app-chrome-header .workspace-branch-chip:hover > svg:last-child {
+    color: var(--foreground);
+  }
+
+  .auth-stage {
+    background-color: #0a3d0c;
+    background-image: linear-gradient(135deg, #0a3d0c 0%, #0f5210 60%, #1a6b12 100%);
+  }
+
+  .auth-field {
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    border-color: var(--border);
+    background-color: var(--card);
+    box-shadow: none;
+  }
+
+  .auth-submit {
+    height: 2.75rem;
+    border-radius: 0.625rem;
+    border: 0;
+    font-weight: 600;
+    color: var(--primary-foreground);
+    background-color: var(--primary);
+    background-image: none;
+    box-shadow: 0 6px 16px -8px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+
+  .auth-submit:hover {
+    background-color: var(--primary-hover);
+    background-image: none;
+  }
+
+  .auth-otp-timer {
+    display: flex;
+    width: 100%;
+    max-width: 14rem;
+    margin-inline: auto;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .auth-otp-timer-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .auth-otp-timer-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground);
+  }
+
+  .auth-otp-timer-digits {
+    font-variant-numeric: tabular-nums;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: var(--sidebar-active);
+  }
+
+  .auth-otp-timer-track {
+    height: 0.55rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--sidebar-active) 12%, var(--border));
+  }
+
+  .auth-otp-timer-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--sidebar-active) 70%, white),
+      var(--sidebar-active)
+    );
+    transition:
+      width 1s linear,
+      background-color 0.3s ease;
+  }
+
+  .auth-otp-timer--warn .auth-otp-timer-digits {
+    color: var(--success);
+    animation: auth-otp-timer-blink 1.1s ease-in-out infinite;
+  }
+
+  .auth-otp-timer--warn .auth-otp-timer-track {
+    background: color-mix(in oklch, var(--success) 18%, var(--border));
+  }
+
+  .auth-otp-timer--warn .auth-otp-timer-fill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--success) 65%, white),
+      var(--success)
+    );
+  }
+
+  .auth-otp-timer--caution .auth-otp-timer-digits {
+    color: var(--warning);
+    animation: auth-otp-timer-blink 0.9s ease-in-out infinite;
+  }
+
+  .auth-otp-timer--caution .auth-otp-timer-track {
+    background: color-mix(in oklch, var(--warning) 18%, var(--border));
+  }
+
+  .auth-otp-timer--caution .auth-otp-timer-fill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--warning) 65%, white),
+      var(--warning)
+    );
+  }
+
+  .auth-otp-timer--danger .auth-otp-timer-digits {
+    color: var(--destructive);
+    animation: auth-otp-timer-blink 0.7s ease-in-out infinite;
+  }
+
+  .auth-otp-timer--danger .auth-otp-timer-track {
+    background: color-mix(in oklch, var(--destructive) 18%, var(--border));
+  }
+
+  .auth-otp-timer--danger .auth-otp-timer-fill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--destructive) 65%, white),
+      var(--destructive)
+    );
+  }
+
+  .auth-otp-resend {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--sidebar-active);
+    text-underline-offset: 4px;
+  }
+
+  .auth-otp-resend:hover {
+    text-decoration: underline;
+  }
+}
+
+@keyframes auth-otp-timer-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.dashboard-hero {
+  border-color: var(--border);
+  background-color: var(--card);
+  background-image:
+    linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--primary) 8%, var(--card)) 0%,
+      var(--card) 42%,
+      var(--card) 100%
+    );
+}
+
+.dark .dashboard-hero {
+  border-color: var(--border);
+  background-image:
+    linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--primary) 14%, var(--card)) 0%,
+      var(--card) 45%,
+      var(--card) 100%
+    );
+}
+
+.auth-void {
+  background-color: oklch(0.15 0.04 145);
+  background-image:
+    radial-gradient(
+      ellipse 90% 60% at 50% -10%,
+      color-mix(in oklch, oklch(0.55 0.12 145) 35%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 100% 80%,
+      color-mix(in oklch, oklch(0.45 0.1 145) 28%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 55% 45% at 0% 70%,
+      color-mix(in oklch, oklch(0.35 0.08 145) 40%, transparent),
+      transparent 50%
+    );
+}
+
+.auth-aurora {
+  border-radius: 100%;
+  filter: blur(48px);
+  animation: auth-aurora-flow 16s ease-in-out infinite alternate;
+}
+
+.auth-aurora-a {
+  background: radial-gradient(circle, color-mix(in oklch, oklch(0.6 0.14 145) 45%, transparent), transparent 70%);
+}
+
+.auth-aurora-b {
+  background: radial-gradient(circle, color-mix(in oklch, oklch(0.5 0.1 145) 35%, transparent), transparent 68%);
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+
+.auth-aurora-c {
+  background: radial-gradient(circle, color-mix(in oklch, oklch(0.55 0.12 145) 30%, transparent), transparent 70%);
+  animation-duration: 24s;
+  animation-delay: -10s;
+}
+
+.auth-orb {
+  filter: blur(52px);
+  animation: auth-orb-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.auth-orb-delay-1 {
+  animation-duration: 22s;
+  animation-delay: -5s;
+}
+
+.auth-orb-delay-2 {
+  animation-duration: 24s;
+  animation-delay: -9s;
+}
+
+.auth-orb-delay-3 {
+  animation-duration: 20s;
+  animation-delay: -3s;
+}
+
+.auth-orb-a {
+  background: color-mix(in oklch, oklch(0.58 0.13 145) 40%, transparent);
+}
+
+.auth-orb-b {
+  background: color-mix(in oklch, oklch(0.5 0.1 145) 32%, transparent);
+}
+
+.auth-orb-c {
+  background: color-mix(in oklch, oklch(0.45 0.09 145) 36%, transparent);
+}
+
+.auth-orb-d {
+  background: color-mix(in oklch, oklch(0.55 0.11 145) 22%, transparent);
+}
+
+.auth-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 22%,
+    oklch(0.85 0.04 145 / 0.12) 48%,
+    transparent 72%
+  );
+  animation: auth-sheen-pan 14s ease-in-out infinite alternate;
+}
+
+.auth-mesh {
+  background-image:
+    linear-gradient(oklch(0.75 0.04 145 / 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.75 0.04 145 / 0.1) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 46%, black, transparent 74%);
+  animation: auth-mesh-shift 28s linear infinite;
+}
+
+.auth-signal-ring {
+  border: 1px solid color-mix(in oklch, oklch(0.7 0.1 145) 35%, transparent);
+  border-radius: 9999px;
+  animation: auth-signal-pulse 4.5s ease-out infinite;
+}
+
+.auth-signal-ring-2 {
+  animation-delay: 1.5s;
+}
+
+.auth-signal-ring-3 {
+  animation-delay: 3s;
+}
+
+.auth-card-halo {
+  background: conic-gradient(
+    from 90deg,
+    transparent,
+    color-mix(in oklch, oklch(0.65 0.12 145) 35%, transparent),
+    transparent,
+    color-mix(in oklch, oklch(0.55 0.1 145) 25%, transparent),
+    transparent
+  );
+  filter: blur(22px);
+  animation: auth-halo-spin 22s linear infinite;
+}
+
+@keyframes auth-signal-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes auth-aurora-flow {
+  from {
+    transform: translate(-6%, -4%) scale(1);
+  }
+  to {
+    transform: translate(8%, 6%) scale(1.12);
+  }
+}
+
+@keyframes auth-orb-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(6%, -8%) scale(1.08);
+  }
+  66% {
+    transform: translate(-8%, 6%) scale(0.94);
+  }
+}
+
+@keyframes auth-sheen-pan {
+  from {
+    transform: translateX(-14%) rotate(6deg);
+  }
+  to {
+    transform: translateX(16%) rotate(-5deg);
+  }
+}
+
+@keyframes auth-mesh-shift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 2.75rem 2.75rem;
+  }
+}
+
+@keyframes auth-halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nav-progress {
+  0% {
+    transform: scaleX(0.12);
+  }
+  100% {
+    transform: scaleX(0.85);
+  }
+}
+
+.accent-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
+  background: var(--accent-range-track);
+  outline: none;
+}
+
+.accent-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--background) 70%, transparent);
+  cursor: pointer;
+}
+
+.accent-range::-moz-range-track {
+  height: 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-range-track);
+  border: none;
+}
+
+.accent-range::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
+  cursor: pointer;
+}
+
+.accent-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* —— App toasts — compact top-right notifications (admin and storefront) —— */
+/*
+ * Positioning, stacking, swipe and hover-pause come from Sonner. These rules only
+ * set the look and the motion, so never override `position`, `transform` or the
+ * toast's pseudo-elements here.
+ */
+[data-sonner-toaster].app-toaster {
+  font-family: inherit;
+  z-index: 10050;
+}
+
+.app-toast {
+  --toast-accent: var(--primary);
+  display: flex;
+  width: var(--width);
+  align-items: flex-start;
+  gap: 0.625rem;
+  box-sizing: border-box;
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, black 6%, transparent),
+    0 8px 24px -8px color-mix(in oklch, black 18%, transparent);
+}
+
+.app-toast:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.app-toast--success {
+  --toast-accent: var(--success);
+}
+
+.app-toast--error {
+  --toast-accent: var(--destructive);
+}
+
+.app-toast--warning {
+  --toast-accent: color-mix(in oklab, var(--warning) 85%, black);
+}
+
+.dark .app-toast--warning {
+  --toast-accent: var(--warning);
+}
+
+/* `--info` follows the accent colour, which would look the same as success. */
+.app-toast--info {
+  --toast-accent: var(--brand-to);
+}
+
+.dark .app-toast--info {
+  --toast-accent: #8fd46f;
+}
+
+.app-toast-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--toast-accent);
+}
+
+.app-toast-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.app-toast [data-content] {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.app-toast-title {
+  font-weight: 500;
+}
+
+.app-toast-description {
+  color: var(--muted-foreground);
+}
+
+/*
+ * Callers pass a single message, so the heading comes from the toast type. A toast
+ * that supplies its own description already has a title and gets no heading.
+ */
+.app-toast [data-content]:not(:has([data-description]))::before {
+  font-weight: 600;
+}
+
+.app-toast[data-type="success"] [data-content]:not(:has([data-description]))::before {
+  content: "Success";
+}
+
+.app-toast[data-type="error"] [data-content]:not(:has([data-description]))::before {
+  content: "Error";
+}
+
+.app-toast[data-type="warning"] [data-content]:not(:has([data-description]))::before {
+  content: "Warning";
+}
+
+.app-toast[data-type="info"] [data-content]:not(:has([data-description]))::before {
+  content: "Information";
+}
+
+.app-toast:is([data-type="success"], [data-type="error"], [data-type="warning"], [data-type="info"])
+  [data-content]:not(:has([data-description]))
+  .app-toast-title {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+.app-toast-action,
+.app-toast-cancel {
+  order: 1;
+  flex-shrink: 0;
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--popover-foreground);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+}
+
+.app-toast-close {
+  display: grid;
+  order: 2;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.app-toast-close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.app-toast-action:hover,
+.app-toast-cancel:hover,
+.app-toast-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.app-toast-action:focus-visible,
+.app-toast-cancel:focus-visible,
+.app-toast-close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Motion: slide in from the right and fade; leave the same way. */
+[data-sonner-toaster].app-toaster [data-sonner-toast] {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    height 260ms ease;
+}
+
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-mounted="false"] {
+  --y: translateX(calc(100% + 1rem));
+}
+
+/* Sonner removes the element after 200ms, so the exit must not run longer. */
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-removed="true"][data-swipe-out="false"] {
+  --y: translate(calc(100% + 1rem), calc(var(--lift) * var(--offset)));
+  opacity: 0;
+  transition:
+    transform 200ms ease-in,
+    opacity 200ms ease-in;
+}
+
+/* ── Customer storefront (/store) ─────────────────────────────────────────
+ * Extra tokens the storefront uses. Where a name already means something else
+ * in the admin theme (`accent`), the storefront class is `store-accent`.
+ */
+@theme inline {
+  --color-ink: #14261a;
+  --color-navy: #0a3d0c;
+  --color-navy-2: #0f5210;
+  --color-navy-3: #1a6b12;
+  --color-primary-dark: #155c08;
+  --color-primary-soft: #ecf5e7;
+  --color-store-accent: #1f7a0c;
+  --radius-card: 0.875rem;
+  --animate-store-float: store-float 5s ease-in-out infinite;
+  --animate-store-pop: store-pop 0.2s ease-out;
+}
+
+/* The storefront is always light and ignores the admin's theme and accent choice. */
+.store {
+  color-scheme: light;
+  --background: #f7faf5;
+  --foreground: #14261a;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #dae8d3;
+  --muted: #ecf5e7;
+  --muted-foreground: #64748b;
+  --primary: #1f7a0c;
+  --primary-hover: #155c08;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.store h1,
+.store h2 {
+  font-family: var(--font-display);
+}
+
+/* Deep green stage with a subtle gradient and a lime glow. */
+.store .navy-stage {
+  background-color: var(--color-navy);
+  background-image:
+    radial-gradient(55% 80% at 12% 0%, rgb(108 199 12 / 0.22), transparent 70%),
+    linear-gradient(135deg, #0a3d0c 0%, #0f5210 55%, #1a6b12 100%);
+}
+
+/* Map legacy slate utilities onto the shared palette in one place. */
+.store .bg-slate-50,
+.store .bg-slate-100,
+.store .bg-sky-50 {
+  background-color: #ecf5e7;
+}
+
+.store .border-slate-200,
+.store .border-slate-300 {
+  border-color: #dae8d3;
+}
+
+.store .text-slate-900,
+.store .text-slate-800,
+.store .text-slate-700 {
+  color: #14261a;
+}
+
+.store .text-slate-600,
+.store .text-slate-500 {
+  color: #64748b;
+}
+
+.store .text-slate-400,
+.store .text-slate-300 {
+  color: #94a3b8;
+}
+
+.store .hover\:bg-slate-50:hover,
+.store .hover\:bg-slate-100:hover {
+  background-color: #ecf5e7;
+}
+
+.store .hover\:text-slate-900:hover,
+.store .hover\:text-slate-800:hover,
+.store .hover\:text-slate-700:hover {
+  color: #0a3d0c;
+}
+
+/* Shared styling for the few native selects still used in the storefront. */
+.store .store-select {
+  appearance: none;
+  border: 1px solid #dae8d3;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230A3D0C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1rem;
+  padding-right: 2.25rem;
+  color: #14261a;
+  box-shadow: 0 1px 2px rgb(10 61 12 / 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.store .store-select:hover {
+  border-color: #bdd6b1;
+}
+
+.store .store-select:focus-visible {
+  outline: none;
+  border-color: #1f7a0c;
+  box-shadow: 0 0 0 3px rgb(31 122 12 / 0.15);
+}
+
+.store .store-select option {
+  background-color: #ffffff;
+  color: #14261a;
+}
+
+@keyframes store-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes store-pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-store-float,
+  .animate-store-pop {
+    animation: none;
+  }
+}
