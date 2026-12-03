@@ -180,13 +180,14 @@ function Breadcrumbs({ pathname }: { pathname: string }) {
 function Notifications() {
   const { items: products } = useCollection(COLLECTIONS.products);
   const { items: orders } = useCollection(COLLECTIONS.orders);
-  const { items: support } = useCollection(COLLECTIONS.support);
+  // DISABLED with the Enquiries module.
+  // const { items: support } = useCollection(COLLECTIONS.support);
   const low = products.filter(
     (p) => p.stock - p.reserved <= p.lowStockThreshold,
   );
   const received = orders.filter((o) => o.orderStatus === "Order Received");
-  const newSupport = support.filter((s) => s.status === "New");
-  const count = low.length + received.length + newSupport.length;
+  // const newSupport = support.filter((s) => s.status === "New");
+  const count = low.length + received.length;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -218,11 +219,13 @@ function Notifications() {
             {low.length} product(s) low or out of stock
           </Link>
         </DropdownMenuItem>
+        {/* DISABLED with the Enquiries module.
         <DropdownMenuItem asChild>
           <Link href={`${ADMIN_BASE}/support-enquiries`}>
             {newSupport.length} new support enquiry(ies)
           </Link>
         </DropdownMenuItem>
+        */}
       </DropdownMenuContent>
     </DropdownMenu>
   );
