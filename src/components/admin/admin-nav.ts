@@ -7,11 +7,11 @@ import {
   CreditCardIcon,
   ImageIcon,
   MapPinIcon,
-  HeadphonesIcon,
+  // HeadphonesIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
   PackageIcon,
-  QuoteIcon,
+  // QuoteIcon,
   ReceiptIcon,
   RotateCcwIcon,
   ShoppingBagIcon,
@@ -114,26 +114,27 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Invoices", href: p("invoices"), icon: ReceiptIcon },
     ],
   },
-  {
-    label: "Enquiries",
-    items: [
-      {
-        label: "Workshop Registrations",
-        href: p("training-registrations"),
-        icon: ClipboardListIcon,
-      },
-      {
-        label: "Quotation Requests",
-        href: p("quotation-requests"),
-        icon: QuoteIcon,
-      },
-      {
-        label: "Support Enquiries",
-        href: p("support-enquiries"),
-        icon: HeadphonesIcon,
-      },
-    ],
-  },
+  // DISABLED: the Enquiries module is not currently used.
+  // {
+  //   label: "Enquiries",
+  //   items: [
+  //     {
+  //       label: "Workshop Registrations",
+  //       href: p("training-registrations"),
+  //       icon: ClipboardListIcon,
+  //     },
+  //     {
+  //       label: "Quotation Requests",
+  //       href: p("quotation-requests"),
+  //       icon: QuoteIcon,
+  //     },
+  //     {
+  //       label: "Support Enquiries",
+  //       href: p("support-enquiries"),
+  //       icon: HeadphonesIcon,
+  //     },
+  //   ],
+  // },
   {
     label: "Insights",
     items: [{ label: "Reports", href: p("reports"), icon: BarChart3Icon }],
