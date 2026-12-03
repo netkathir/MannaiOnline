@@ -21,7 +21,7 @@ export const ORDER_WORKFLOW: readonly { status: OrderStatus; label: string }[] =
   [
     { status: "Order Received", label: "Confirmed" },
     { status: "Packing", label: "Packed" },
-    { status: "Shipment", label: "In Transit" },
+    { status: "Shipment", label: "Out for Delivery" },
     { status: "Delivered", label: "Delivered" },
   ];
 
@@ -175,9 +175,28 @@ export const stockState = (
   return "In Stock" as const;
 };
 
-/** Customer/admin cancellation is only allowed before the order reaches Packing. */
-export const canCancelOrder = (order: Pick<Order, "orderStatus">): boolean =>
-  order.orderStatus === "Order Received";
+/** Why an order cannot be cancelled, or null when it can. Packed and later never can. */
+export const cancellationBlockReason = (
+  order: Pick<Order, "orderStatus" | "createdAt">,
+  windowHours: number,
+  now: number = Date.now(),
+): string | null => {
+  if (order.orderStatus === "Cancelled") return "This order is already cancelled.";
+  if (order.orderStatus !== "Order Received")
+    return "This order has been packed and can no longer be cancelled.";
+  if (!(windowHours > 0)) return "Order cancellation is not available.";
+  const deadline = new Date(order.createdAt).getTime() + windowHours * 3_600_000;
+  // An unreadable order date fails closed.
+  if (!(now <= deadline))
+    return `The ${windowHours}-hour cancellation window for this order has passed.`;
+  return null;
+};
+
+export const canCancelOrder = (
+  order: Pick<Order, "orderStatus" | "createdAt">,
+  windowHours: number,
+  now?: number,
+): boolean => cancellationBlockReason(order, windowHours, now) === null;
 
 export const nextOrderStatus = (status: OrderStatus): OrderStatus | null => {
   const idx = ORDER_FLOW.indexOf(status);

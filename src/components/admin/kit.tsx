@@ -34,7 +34,7 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   Pending: "warning",
   Packing: "warning",
   Packed: "warning",
-  "In Transit": "info",
+  "Out for Delivery": "info",
   Reviewing: "warning",
   Scheduled: "warning",
   Ordered: "warning",
@@ -62,6 +62,18 @@ const VARIANTS: Record<string, BadgeProps["variant"]> = {
   Refunded: "neutral",
 };
 
+/** Payment and refund states get their own hues (theme "info" and "success" are both green). */
+const STATUS_COLORS: Record<string, string> = {
+  Paid: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
+  Pending: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+  Failed: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+  Refunded: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
+  "Refund Initiated": "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300",
+  "Refund Processing": "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
+  "Refund Completed": "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300",
+  "Refund Failed": "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+};
+
 export function Pill({
   value,
   className,
@@ -70,7 +82,10 @@ export function Pill({
   className?: string;
 }) {
   return (
-    <Badge variant={VARIANTS[value] ?? "neutral"} className={className}>
+    <Badge
+      variant={VARIANTS[value] ?? "neutral"}
+      className={[STATUS_COLORS[value] && `border-transparent ${STATUS_COLORS[value]}`, className].filter(Boolean).join(" ")}
+    >
       {value}
     </Badge>
   );

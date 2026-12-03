@@ -6,13 +6,12 @@ import type {
   OrderStatus,
   Product,
   PurchaseOrder,
-  Refund,
   StockMovement,
 } from "@/types/commerce";
 
 import { buildInvoiceEmail } from "./invoice-email";
 import {
-  canCancelOrder,
+  cancellationBlockReason,
   evaluatePromo,
   inr,
   itemsSubtotal,
@@ -30,8 +29,9 @@ import {
   writeCollection,
 } from "./collections";
 import { notifyCustomer } from "./notify";
-import { NOT_SERVICEABLE_MESSAGE, isServiceablePincode } from "./pincodes";
+import { NOT_SERVICEABLE_MESSAGE, isAvailableAt, isServiceablePincode } from "./pincodes";
 import { buildOrder } from "./order-factory";
+import { initiateRefund } from "./refunds";
 
 /**
  * Cross-collection operations that, in Phase 2, become server transactions.
@@ -82,6 +82,7 @@ export function placeOrder(input: PlaceOrderInput): ActionResult<Order> {
     return fail("Customer account not found. Please sign in again.");
   if (!isServiceablePincode(input.shippingAddress.pincode, readCollection(COLLECTIONS.pincodes)))
     return fail(NOT_SERVICEABLE_MESSAGE);
+  const deliveryPincode = input.shippingAddress.pincode.trim();
 
   const products = readCollection(COLLECTIONS.products);
   const items: OrderItem[] = [];
@@ -89,6 +90,8 @@ export function placeOrder(input: PlaceOrderInput): ActionResult<Order> {
   for (const line of input.lines) {
     const p = products.find((x) => x.id === line.productId);
     if (!p) return fail("A product in your cart is no longer available.");
+    if (!isAvailableAt(p, deliveryPincode))
+      return fail(`${p.name} is not available at PIN code ${deliveryPincode}.`);
     const available = p.stock - p.reserved;
     if (line.qty > available) {
       return fail(
@@ -223,15 +226,16 @@ function restock(order: Order) {
 export function cancelOrder(
   orderId: string,
   reason: string,
+  /** When given, the order must belong to this customer. */
+  customerId?: string,
 ): ActionResult<Order> {
   const orders = readCollection(COLLECTIONS.orders);
   const order = orders.find((o) => o.id === orderId);
-  if (!order) return fail("Order not found.");
-  if (!canCancelOrder(order)) {
-    return fail(
-      "This order has already reached Packing and can no longer be cancelled. Refunds after packing are handled externally.",
-    );
-  }
+  if (!order || (customerId !== undefined && order.customerId !== customerId))
+    return fail("Order not found.");
+  // Re-checked here against the stored order and settings, whatever the screen showed.
+  const blocked = cancellationBlockReason(order, readSettings().cancellationWindowHours);
+  if (blocked) return fail(blocked);
   const updated: Order = {
     ...order,
     orderStatus: "Cancelled",
@@ -253,67 +257,25 @@ export function cancelOrder(
     ),
   );
 
-  const refunds = readCollection(COLLECTIONS.refunds);
-  const refund: Refund = {
-    id: nextId("REF-", refunds),
-    orderId: order.id,
-    customerName: order.customerName,
-    amount: order.total,
-    reason: "Cancelled before packing",
-    status: "Pending",
-    requestedAt: nowIso(),
-    note: "Auto-created on cancellation. Refund is processed externally via the payment gateway.",
-  };
-  writeCollection(COLLECTIONS.refunds, [refund, ...refunds]);
+  const refund =
+    order.paymentStatus === "Paid"
+      ? initiateRefund(order.id, customerId ? order.customerName : "System", "Order cancelled before packing")
+      : null;
   notifyCustomer(order.customerEmail, {
     category: "Order",
     title: `Order ${order.id} cancelled`,
-    message: `Your order was cancelled before Packing. A refund of ${inr(order.total)} has been requested and is paid out externally.`,
+    message: refund?.ok
+      ? `Your order was cancelled. A refund of ${inr(order.total)} has been initiated.`
+      : "Your order was cancelled.",
     link: `/store/account/orders/${order.id}`,
   });
   return {
     ok: true,
     data: updated,
-    message: `Order ${order.id} cancelled. A refund request was raised.`,
+    message: refund?.ok
+      ? `Order ${order.id} cancelled. A refund was initiated.`
+      : `Order ${order.id} cancelled.`,
   };
-}
-
-/** Marks a refund as paid out. A cancelled order only then counts as refunded. */
-export function processRefund(refundId: string): ActionResult<Refund> {
-  const refunds = readCollection(COLLECTIONS.refunds);
-  const refund = refunds.find((r) => r.id === refundId);
-  if (!refund) return fail("Refund not found.");
-  if (refund.status === "Processed")
-    return fail("This refund was already processed.");
-  const updated: Refund = {
-    ...refund,
-    status: "Processed",
-    note: "Refund issued externally via the payment gateway.",
-  };
-  writeCollection(
-    COLLECTIONS.refunds,
-    refunds.map((r) => (r.id === refundId ? updated : r)),
-  );
-  const orders = readCollection(COLLECTIONS.orders);
-  const order = orders.find((o) => o.id === refund.orderId);
-  if (order) {
-    // A part refund on a live order (e.g. goodwill) leaves its payment as it is.
-    if (order.orderStatus === "Cancelled") {
-      writeCollection(
-        COLLECTIONS.orders,
-        orders.map((o) =>
-          o.id === order.id ? { ...o, paymentStatus: "Refunded" as const } : o,
-        ),
-      );
-    }
-    notifyCustomer(order.customerEmail, {
-      category: "Refund",
-      title: `Refund for order ${order.id} processed`,
-      message: `Your refund of ${inr(refund.amount)} has been issued. It may take a few working days to reach your account.`,
-      link: `/store/account/orders/${order.id}`,
-    });
-  }
-  return { ok: true, data: updated, message: `${refund.id} marked as processed.` };
 }
 
 /**
@@ -358,11 +320,11 @@ export function setOrderStatus(
   if (status === "Shipment") {
     if (!courier)
       return fail(
-        "Courier Partner is required before moving the order to In Transit.",
+        "Courier Partner is required before moving the order to Out for Delivery.",
       );
     if (!awb)
       return fail(
-        "AWB Number is required before moving the order to In Transit.",
+        "AWB Number is required before moving the order to Out for Delivery.",
       );
   }
 
@@ -386,7 +348,7 @@ export function setOrderStatus(
   if (status === "Packing") generateInvoice(orderId);
   const statusMessage: Partial<Record<OrderStatus, string>> = {
     Packing: "Your order is being packed.",
-    Shipment: `Your order has been shipped${courier ? ` with ${courier}` : ""}${awb ? ` (AWB ${awb})` : ""}.`,
+    Shipment: `Your order is out for delivery${courier ? ` with ${courier}` : ""}${awb ? ` (AWB ${awb})` : ""}.`,
     Delivered: "Your order has been delivered. Thank you for shopping with us.",
   };
   notifyCustomer(order.customerEmail, {

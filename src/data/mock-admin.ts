@@ -204,6 +204,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   organizationGstin: "33ABCFS1234L1Z5",
   organizationAddress: "No. 24, Anna Salai, Chennai, Tamil Nadu 600002",
   maxOrderQuantity: 10,
+  cancellationWindowHours: 24,
   gstEnabled: true,
   pickupPincode: "600002",
   razorpayKeyId: "",

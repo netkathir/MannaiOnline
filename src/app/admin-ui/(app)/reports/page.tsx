@@ -18,9 +18,9 @@ import {
   topProducts,
   type RangeKey,
 } from "@/lib/frontend-services/analytics";
-import { formatDate, inr, stockState } from "@/lib/frontend-services/calc";
+import { orderStatusLabel, formatDate, inr, stockState } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
-import type { Order } from "@/types/commerce";
+import type { OrderStatus, Order } from "@/types/commerce";
 
 const TABS = ["Sales", "Orders", "Customers", "Products", "Inventory", "Revenue & Profit"].map((t) => ({ value: t, label: t }));
 
@@ -45,7 +45,7 @@ export default function ReportsPage() {
     { id: "id", header: "Order", sortValue: (o) => o.id, cell: (o) => o.id },
     { id: "customer", header: "Customer", cell: (o) => o.customerName },
     { id: "date", header: "Date", sortValue: (o) => o.createdAt, cell: (o) => formatDate(o.createdAt) },
-    { id: "status", header: "Status", cell: (o) => <Pill value={o.orderStatus} /> },
+    { id: "status", header: "Status", cell: (o) => <Pill value={orderStatusLabel(o.orderStatus)} /> },
     { id: "total", header: "Total", align: "right", sortValue: (o) => o.total, cell: (o) => <span className="tabular-nums">{inr(o.total)}</span> },
   ];
 
@@ -102,7 +102,7 @@ export default function ReportsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             {["Order Received", "Packing", "Shipment", "Delivered", "Cancelled"].map((s) => (
-              <StatCard key={s} label={s} value={orders.filter((o) => o.orderStatus === s).length} />
+              <StatCard key={s} label={orderStatusLabel(s as OrderStatus)} value={orders.filter((o) => o.orderStatus === s).length} />
             ))}
           </div>
           <DataGrid
@@ -111,9 +111,9 @@ export default function ReportsPage() {
             columns={orderColumns}
             getId={(o) => o.id}
             searchText={(o) => `${o.id} ${o.customerName}`}
-            filters={[{ id: "s", label: "Status", options: ["Order Received", "Packing", "Shipment", "Delivered", "Cancelled"], get: (o) => o.orderStatus }]}
+            filters={[{ id: "s", label: "Status", options: (["Order Received", "Packing", "Shipment", "Delivered", "Cancelled"] as const).map((s) => ({ value: s, label: orderStatusLabel(s) })), get: (o) => o.orderStatus }]}
             exportName="orders-report"
-            exportRow={(o) => ({ Order: o.id, Customer: o.customerName, Date: o.createdAt, Status: o.orderStatus, Payment: o.paymentStatus, Total: o.total })}
+            exportRow={(o) => ({ Order: o.id, Customer: o.customerName, Date: o.createdAt, Status: orderStatusLabel(o.orderStatus), Payment: o.paymentStatus, Total: o.total })}
           />
         </>
       ) : null}

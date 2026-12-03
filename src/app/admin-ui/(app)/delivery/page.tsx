@@ -176,7 +176,7 @@ export default function DeliveryPage() {
                           open.paymentStatus !== "Paid"
                             ? "Payment must be verified before processing this order."
                             : missingShipmentDetails
-                              ? "Save courier and AWB details before moving to In Transit."
+                              ? "Save courier and AWB details before moving to Out for Delivery."
                               : undefined
                         }
                       >

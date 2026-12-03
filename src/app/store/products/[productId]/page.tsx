@@ -11,6 +11,8 @@ import { useCart } from "@/components/store/cart-context";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductThumb } from "@/components/shared/product-thumb";
 import { useCollection } from "@/hooks/use-collection";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
 import { inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS, RECENT_KEY } from "@/lib/frontend-services/collections";
@@ -37,6 +39,7 @@ export default function ProductDetailPage({
     RECENT_KEY,
     NO_RECENT,
   );
+  const [pincode] = useSelectedPincode();
   const [qty, setQty] = useState(1);
   const [shot, setShot] = useState(0);
   const [tab, setTab] = useState<"description" | "specs">("description");
@@ -70,10 +73,12 @@ export default function ProductDetailPage({
 
   const available = Math.max(0, product.stock - product.reserved);
   const cat = categories.find((c) => c.id === product.categoryId);
+  const deliverable = isAvailableAt(product, pincode);
   const related = products
     .filter(
       (p) =>
         p.status === "Active" &&
+        isAvailableAt(p, pincode) &&
         p.id !== product.id &&
         p.categoryId === product.categoryId,
     )
@@ -81,7 +86,8 @@ export default function ProductDetailPage({
   const seen = recent
     .filter((id) => id !== product.id)
     .map((id) => products.find((p) => p.id === id))
-    .filter((p) => p !== undefined)
+    .filter((p) => p !== undefined && isAvailableAt(p, pincode))
+    .map((p) => p!)
     .slice(0, 4);
   const shots = resolveGalleryIndexes(product);
 
@@ -185,7 +191,11 @@ export default function ProductDetailPage({
                 : "In stock"}
           </p>
 
-          {available > 0 ? (
+          {!deliverable ? (
+            <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">
+              Not available at PIN code {pincode}. Choose another delivery location to buy this product.
+            </p>
+          ) : available > 0 ? (
             <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-2 sm:flex">
               <div
                 className="flex h-10 items-center rounded-md border border-slate-300"

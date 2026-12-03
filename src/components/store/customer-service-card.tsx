@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Headphones, LifeBuoy, Mail, Phone } from "lucide-react";
 
 import { useSettings } from "@/hooks/use-collection";
+import { formatPhone } from "@/lib/phone-format";
 
 /** Customer-facing support contacts, driven by Global Parameters (GP-01). */
 export function CustomerServiceCard({
@@ -13,7 +14,7 @@ export function CustomerServiceCard({
 }) {
   const [settings] = useSettings();
   const email = settings.supportEmail?.trim() ?? "";
-  const phone = settings.supportPhone?.trim() ?? "";
+  const phone = formatPhone(settings.supportPhone ?? "");
 
   return (
     <section

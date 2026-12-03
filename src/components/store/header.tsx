@@ -16,9 +16,6 @@ import {
 import {
   ChevronDown,
   Bell,
-  ChefHat,
-  House,
-  Lightbulb,
   LogOut,
   MapPin,
   Menu,
@@ -33,11 +30,14 @@ import {
 import { useAuth } from "@/components/store/auth-context";
 import { useCart } from "@/components/store/cart-context";
 import { BrandLogo } from "@/components/store/brand-logo";
+import { PincodeSelect } from "@/components/store/pincode-select";
 import { ProductThumb } from "@/components/shared/product-thumb";
 import { resolveProductImage } from "@/lib/product-images";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useCollection } from "@/hooks/use-collection";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import { inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
 import { searchProductsSync } from "@/lib/frontend-services/services";
@@ -46,9 +46,6 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/store/products", label: "Shop All", icon: Package },
-  { href: "/store/projects", label: "Home & Office Furnishing", icon: House },
-  { href: "/store/training", label: "Demos & Workshops", icon: ChefHat },
-  { href: "/store/research", label: "Home Consultation", icon: Lightbulb },
 ];
 
 function StoreNavigationLink({
@@ -117,7 +114,11 @@ function SearchBox() {
   const categoryListId = useId();
   // Suggestions follow the input at lower priority so typing never stalls.
   const deferredQ = useDeferredValue(q);
-  const suggestions = useMemo(() => searchProductsSync(products, deferredQ), [products, deferredQ]);
+  const [pincode] = useSelectedPincode();
+  const suggestions = useMemo(
+    () => searchProductsSync(products.filter((p) => isAvailableAt(p, pincode)), deferredQ),
+    [products, deferredQ, pincode],
+  );
   const categoryOptions = useMemo<CategoryOption[]>(() => {
     const roots = categories.filter((c) => !c.parentId && c.status === "Active");
     const preferredNames = ["Kitchen Appliances", "Large Appliances", "TV & Entertainment", "Home Comfort & Care", "Living & Dining", "Bedroom & Study"];
@@ -420,12 +421,12 @@ export function Header() {
           </Link>
         </div>
       </div>
-      <nav aria-label="Store sections" className="hidden border-b border-[#dae8d3] bg-white/95 lg:block">
+      <nav aria-label="Store sections" className="border-b border-[#dae8d3] bg-white/95">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5">
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
-              <StoreNavigationLink key={href} href={href} label={label} icon={Icon} active={active} />
+              <StoreNavigationLink key={href} href={href} label={label} icon={Icon} active={active} className="hidden lg:inline-flex" />
             );
           })}
           <StoreNavigationLink
@@ -433,8 +434,9 @@ export function Header() {
             label="Admin"
             icon={ShieldCheck}
             active={pathname === "/admin-ui" || pathname.startsWith("/admin-ui/")}
-            className="ml-auto"
+            className="order-last hidden lg:inline-flex"
           />
+          <PincodeSelect className="w-full sm:w-auto lg:ml-auto" />
         </div>
       </nav>
 

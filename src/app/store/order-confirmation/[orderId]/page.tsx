@@ -8,7 +8,7 @@ import { GstSummary } from "@/components/store/gst-summary";
 import { RequireCustomer } from "@/components/store/require-customer";
 import { useAuth } from "@/components/store/auth-context";
 import { useCollection } from "@/hooks/use-collection";
-import { inr } from "@/lib/frontend-services/calc";
+import { orderStatusLabel, inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
 
 function Content({ orderId }: { orderId: string }) {
@@ -43,7 +43,7 @@ function Content({ orderId }: { orderId: string }) {
         </p>
         <p className="mt-1 text-sm text-slate-500">
           Payment {order.paymentStatus.toLowerCase()} via {order.paymentMethod}{" "}
-          · Status: {order.orderStatus}
+          · Status: {orderStatusLabel(order.orderStatus)}
         </p>
       </div>
       <div className="mt-5 grid gap-5 sm:grid-cols-2">

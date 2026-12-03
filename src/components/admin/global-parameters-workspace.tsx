@@ -914,6 +914,30 @@ const SECTIONS: SectionDef[] = [
       );
     },
   },
+  {
+    id: "GP-11",
+    tab: "Order Cancellation",
+    title: "Order Cancellation Configuration",
+    description:
+      "How long after placing an order a customer may cancel it. Packed orders can never be cancelled.",
+    keys: ["cancellationWindowHours"],
+    validate: (d) => {
+      const e: Errors = {};
+      requireWhole(e, d, "cancellationWindowHours", "Cancellation Time Limit", 0, 720);
+      return e;
+    },
+    toChanges: (d) => ({ cancellationWindowHours: num(d, "cancellationWindowHours") }),
+    render: (c) => (
+      <TextField
+        c={c}
+        name="cancellationWindowHours"
+        label="Cancellation Time Limit (hours)"
+        type="number"
+        required
+        hint="Counted from the time the order is placed. 0 switches customer cancellation off; maximum 720."
+      />
+    ),
+  },
   // {
   //   id: "GP-08",
   //   tab: "Invoice Email",
@@ -1059,75 +1083,6 @@ const SECTIONS: SectionDef[] = [
             />
           ) : null}
         </>
-      );
-    },
-  },
-  {
-    id: "GP-10",
-    tab: "Training Image",
-    title: "Training Portal Image Configuration",
-    description:
-      "The image displayed on the public Training Portal. Training programmes are managed separately.",
-    keys: ["trainingImage"],
-    validate: () => ({}),
-    toChanges: (d) => ({ trainingImage: String(d.trainingImage ?? "") }),
-    render: (c) => {
-      const image = String(c.draft.trainingImage ?? "");
-      async function pick(ev: ChangeEvent<HTMLInputElement>) {
-        const file = ev.target.files?.[0];
-        if (!file) return;
-        try {
-          c.set(
-            "trainingImage",
-            await readFile(
-              file,
-              /\.(png|jpe?g|webp|gif|svg)$/,
-              "Choose a PNG, JPG, WEBP, GIF or SVG image.",
-            ),
-          );
-        } catch (err) {
-          c.setError(
-            "trainingImage",
-            err instanceof Error ? err.message : "Could not use that image.",
-          );
-        }
-        ev.target.value = "";
-      }
-      return (
-        <Field
-          label="Training Portal Image"
-          error={c.errors.trainingImage}
-          hint="Optional. PNG, JPG, WEBP, GIF or SVG, up to 1 MB."
-          className="sm:col-span-2"
-        >
-          <div className="space-y-3">
-            {image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={image}
-                alt="Training Portal"
-                className="bg-muted max-h-56 rounded-lg border object-contain"
-              />
-            ) : (
-              <p className="text-muted-foreground text-sm">
-                No image configured.
-              </p>
-            )}
-            {c.editing ? (
-              <label className="border-input hover:bg-accent inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium">
-                <UploadIcon className="size-4" />{" "}
-                {image ? "Update image" : "Upload image"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  aria-label="Training Portal Image"
-                  onChange={pick}
-                />
-              </label>
-            ) : null}
-          </div>
-        </Field>
       );
     },
   },

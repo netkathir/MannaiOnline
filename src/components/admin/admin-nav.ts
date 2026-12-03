@@ -5,9 +5,6 @@ import {
   BuildingIcon,
   ClipboardListIcon,
   CreditCardIcon,
-  FileTextIcon,
-  FlaskConicalIcon,
-  GraduationCapIcon,
   ImageIcon,
   MapPinIcon,
   HeadphonesIcon,
@@ -121,29 +118,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Enquiries",
     items: [
       {
-        label: "Demos & Workshops",
-        href: p("training"),
-        icon: GraduationCapIcon,
-      },
-      {
         label: "Workshop Registrations",
         href: p("training-registrations"),
         icon: ClipboardListIcon,
       },
       {
-        label: "Furnishing Projects",
-        href: p("project-requests"),
-        icon: FileTextIcon,
-      },
-      {
         label: "Quotation Requests",
         href: p("quotation-requests"),
         icon: QuoteIcon,
-      },
-      {
-        label: "Home Consultations",
-        href: p("research-enquiries"),
-        icon: FlaskConicalIcon,
       },
       {
         label: "Support Enquiries",
@@ -180,11 +162,8 @@ export const ADMIN_SEGMENT_LABELS: Record<string, string> = {
   "global-parameters": "Global Parameters / Configuration",
   "promo-codes": "Promo Codes",
   subcategories: "Subcategories",
-  training: "Demos & Workshops",
   "training-registrations": "Workshop Registrations",
-  "project-requests": "Furnishing Projects",
   "quotation-requests": "Quotation Requests",
-  "research-enquiries": "Home Consultations",
   "support-enquiries": "Support Enquiries",
 };
 

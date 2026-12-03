@@ -4,10 +4,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronDown, PackageSearch, SlidersHorizontal, X } from "lucide-react";
 
+import { PincodeSelect } from "@/components/store/pincode-select";
 import { ProductCard } from "@/components/store/product-card";
 import { SelectMenu } from "@/components/store/select-menu";
 import { Pager, usePaged } from "@/components/admin/kit";
 import { useCollection } from "@/hooks/use-collection";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import { stockState } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
 import { productMatches } from "@/lib/frontend-services/services";
@@ -18,6 +21,8 @@ const PRICE_BANDS = [
   { id: "2000-5000", label: "₹2,000 – ₹5,000", min: 2000, max: 5000 },
   { id: "5000+", label: "₹5,000 & above", min: 5000, max: Infinity },
 ];
+
+const PAGE_SIZE = 10;
 
 const SORTS = [
   { id: "featured", label: "Featured" },
@@ -34,6 +39,7 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
   const { items: products } = useCollection(COLLECTIONS.products);
   const { items: categories } = useCollection(COLLECTIONS.categories);
 
+  const [pincode] = useSelectedPincode();
   const q = params.get("q") ?? "";
   const category = presetCategory ?? params.get("category") ?? "";
   const [band, setBand] = useState("");
@@ -61,7 +67,7 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
     }
     const b = PRICE_BANDS.find((x) => x.id === band);
     let out = products
-      .filter((p) => p.status === "Active")
+      .filter((p) => p.status === "Active" && isAvailableAt(p, pincode))
       .filter(
         (p) =>
           (!q.trim() || productMatches(p, q)) &&
@@ -76,10 +82,10 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
     else if (sort === "newest")
       out = [...out].sort((a, b2) => b2.createdAt.localeCompare(a.createdAt));
     return out;
-  }, [products, categories, q, category, band, onlyInStock, sort]);
+  }, [products, categories, q, category, band, onlyInStock, sort, pincode]);
 
-  const key = `${q}|${category}|${band}|${onlyInStock}|${sort}`;
-  const { slice, page, totalPages, setPage } = usePaged(results, 12, key);
+  const key = `${q}|${category}|${band}|${onlyInStock}|${sort}|${pincode}`;
+  const { slice, page, totalPages, setPage } = usePaged(results, PAGE_SIZE, key);
   // The search term is cleared from the search bar; a category page's own category is not a filter.
   const hasFilters = Boolean(band || onlyInStock || (!presetCategory && category));
 
@@ -144,6 +150,7 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
     "flex w-full items-center rounded px-2 py-1.5 text-left text-sm";
   const filtersPanel = (
     <div className="space-y-6 text-sm">
+      <PincodeSelect className="flex-wrap font-bold [&_select]:w-full [&_select]:flex-none [&_select]:font-normal" />
       <div>
         {sectionHeader("Category", "category")}
         <div
@@ -312,7 +319,9 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
               <PackageSearch className="mx-auto size-10 text-slate-400" />
               <h2 className="mt-3 text-lg font-bold">No products found</h2>
               <p className="mt-1 text-sm text-slate-500">
-                Try a different search or clear some filters.
+                {pincode
+                  ? `Nothing matches at PIN code ${pincode}. Try another location or clear some filters.`
+                  : "Try a different search or clear some filters."}
               </p>
               {q || hasFilters || presetCategory ? (
                 <div className="mt-4 flex justify-center">
@@ -343,7 +352,7 @@ export function ProductsView({ presetCategory }: { presetCategory?: string }) {
                   page={page}
                   totalPages={totalPages}
                   total={results.length}
-                  pageSize={12}
+                  pageSize={PAGE_SIZE}
                   onPage={setPage}
                 />
               </div>

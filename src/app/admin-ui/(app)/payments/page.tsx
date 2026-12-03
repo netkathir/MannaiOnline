@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DataGrid } from "@/components/admin/data-grid";
+import { RefundDetails } from "@/components/shared/refund-details";
 import { DetailGrid, PageHead, Pill, StatCard } from "@/components/admin/kit";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -11,11 +12,21 @@ import { useCollection } from "@/hooks/use-collection";
 import { sum } from "@/lib/frontend-services/analytics";
 import { formatDateTime, inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
+import { REFUND_STATUSES, normalizeRefund, refundLabel } from "@/lib/frontend-services/refunds";
 import type { Order } from "@/types/commerce";
+
+const AMOUNT_BANDS = ["Under ₹5,000", "₹5,000 – ₹20,000", "Above ₹20,000"];
+const amountBand = (total: number) => AMOUNT_BANDS[total < 5000 ? 0 : total <= 20000 ? 1 : 2]!;
 
 export default function PaymentsPage() {
   const { items: orders } = useCollection(COLLECTIONS.orders);
+  const { items: refunds } = useCollection(COLLECTIONS.refunds);
   const [open, setOpen] = useState<Order | null>(null);
+  const refundOf = (orderId: string) => {
+    const found = refunds.find((r) => r.orderId === orderId);
+    return found ? refundLabel(normalizeRefund(found).status) : "";
+  };
+  const openRefunds = open ? refunds.filter((r) => r.orderId === open.id) : [];
   const paid = orders.filter((o) => o.paymentStatus === "Paid");
   const refunded = orders.filter((o) => o.paymentStatus === "Refunded");
 
@@ -34,8 +45,14 @@ export default function PaymentsPage() {
         searchText={(o) => `${o.transactionId} ${o.id} ${o.customerName}`}
         defaultSort={{ id: "date", dir: "desc" }}
         onRowClick={setOpen}
+        dateRange={{ get: (o) => o.createdAt }}
+        exportName="payments"
+        exportRow={(o) => ({ Transaction: o.transactionId, Order: o.id, Customer: o.customerName, Method: o.paymentMethod, Date: o.createdAt, Status: o.paymentStatus, Refund: refundOf(o.id), Amount: o.total })}
         filters={[
           { id: "status", label: "Payment status", options: ["Paid", "Pending", "Failed", "Refunded"], get: (o) => o.paymentStatus },
+          { id: "method", label: "Method", allLabel: "All methods", options: [...new Set(orders.map((o) => o.paymentMethod))], get: (o) => o.paymentMethod },
+          { id: "refund", label: "Refund status", allLabel: "All refund statuses", options: REFUND_STATUSES.map(refundLabel), get: (o) => refundOf(o.id) },
+          { id: "amount", label: "Amount", allLabel: "All amounts", options: AMOUNT_BANDS, get: (o) => amountBand(o.total) },
         ]}
         columns={[
           { id: "txn", header: "Transaction", cell: (o) => <span className="font-mono text-xs">{o.transactionId}</span> },
@@ -44,6 +61,7 @@ export default function PaymentsPage() {
           { id: "method", header: "Method", hideBelow: "lg", cell: (o) => o.paymentMethod },
           { id: "date", header: "Date", hideBelow: "md", sortValue: (o) => o.createdAt, cell: (o) => formatDateTime(o.createdAt) },
           { id: "status", header: "Status", cell: (o) => <Pill value={o.paymentStatus} /> },
+          { id: "refund", header: "Refund", hideBelow: "lg", cell: (o) => (refundOf(o.id) ? <Pill value={refundOf(o.id)} /> : "-") },
           { id: "amount", header: "Amount", align: "right", sortValue: (o) => o.total, cell: (o) => <span className="tabular-nums">{inr(o.total)}</span> },
         ]}
       />
@@ -67,6 +85,9 @@ export default function PaymentsPage() {
                     { label: "Customer", value: open.customerName },
                   ]}
                 />
+                {openRefunds.map((r) => (
+                  <RefundDetails key={r.id} refund={r} audit />
+                ))}
                 <Button asChild variant="outline" className="w-full">
                   <Link href={`/admin-ui/orders/${open.id}`}>Open order</Link>
                 </Button>
