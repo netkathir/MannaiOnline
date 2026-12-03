@@ -6,7 +6,7 @@ import { PackageOpen } from "lucide-react";
 import { useAuth } from "@/components/store/auth-context";
 import { Pill } from "@/components/admin/kit";
 import { useCollection } from "@/hooks/use-collection";
-import { formatDate, inr } from "@/lib/frontend-services/calc";
+import { formatDate, inr, orderStatusLabel } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
 
 export default function MyOrdersPage() {
@@ -31,7 +31,7 @@ export default function MyOrdersPage() {
                   <Link href={`/store/account/orders/${o.id}`} className="text-primary-dark font-bold hover:underline">{o.id}</Link>
                   <p className="text-xs text-slate-500">Placed {formatDate(o.createdAt)} · {o.items.length} item(s)</p>
                 </div>
-                <Pill value={o.orderStatus} />
+                <Pill value={orderStatusLabel(o.orderStatus)} />
                 <b className="tabular-nums">{inr(o.total)}</b>
               </div>
               <p className="mt-2 line-clamp-1 text-sm text-slate-600">{o.items.map((i) => i.name).join(", ")}</p>

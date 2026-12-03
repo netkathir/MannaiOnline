@@ -20,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCollection } from "@/hooks/use-collection";
 import { inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS, nowIso } from "@/lib/frontend-services/collections";
+import { PINCODE_PATTERN } from "@/lib/frontend-services/pincodes";
 import { nextProductCode } from "@/lib/frontend-services/product-code";
 import type { Product } from "@/types/commerce";
 
@@ -41,6 +42,8 @@ interface Draft {
   weightKg: string;
   lengthCm: string;
   widthCm: string;
+  restricted: boolean;
+  pincodes: string[];
 }
 type Errors = Partial<Record<keyof Draft, string>>;
 
@@ -54,6 +57,8 @@ const EMPTY: Draft = {
   weightKg: "",
   lengthCm: "",
   widthCm: "",
+  restricted: false,
+  pincodes: [],
 };
 
 const positive = (raw: string) => raw.trim() !== "" && Number.isFinite(Number(raw)) && Number(raw) > 0;
@@ -65,6 +70,8 @@ function validate(d: Draft): Errors {
   if (!positive(d.weightKg)) e.weightKg = "Enter the weight in kg (greater than 0).";
   if (!positive(d.lengthCm)) e.lengthCm = "Enter the length in cm.";
   if (!positive(d.widthCm)) e.widthCm = "Enter the width in cm.";
+  if (d.restricted && d.pincodes.length === 0) e.pincodes = "Select at least one PIN code.";
+  else if (d.restricted && d.pincodes.some((p) => !PINCODE_PATTERN.test(p))) e.pincodes = "Remove invalid PIN codes.";
   return e;
 }
 
@@ -80,6 +87,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function ProductManagementWorkspace() {
   const products = useCollection<Product>(COLLECTIONS.products);
   const { items: categories } = useCollection(COLLECTIONS.categories);
+  const { items: servicePincodes } = useCollection(COLLECTIONS.pincodes);
   const [open, setOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -103,6 +111,16 @@ export function ProductManagementWorkspace() {
     draft.subcategoryId,
   );
   const record = useRecordView(products.items);
+
+  // Active delivery areas, plus any already mapped here that have since been removed or deactivated.
+  const activePincodes = servicePincodes.filter((p) => p.status === "Active");
+  const pincodeOptions = [
+    ...activePincodes.map((p) => ({ pincode: p.pincode, label: p.area ? `${p.pincode} - ${p.area}` : p.pincode })),
+    ...draft.pincodes
+      .filter((code) => !activePincodes.some((p) => p.pincode === code))
+      .map((code) => ({ pincode: code, label: `${code} (not active)` })),
+  ];
+  const availability = (p: Product) => (p.pincodes?.length ? p.pincodes.join(", ") : "All delivery areas");
 
   function close() {
     setOpen(false);
@@ -129,6 +147,8 @@ export function ProductManagementWorkspace() {
       weightKg: p.weightGrams ? String(p.weightGrams / 1000) : "",
       lengthCm: p.lengthCm ? String(p.lengthCm) : "",
       widthCm: p.widthCm ? String(p.widthCm) : "",
+      restricted: Boolean(p.pincodes?.length),
+      pincodes: p.pincodes ?? [],
     });
     setErrors({});
     setOpen(true);
@@ -168,6 +188,7 @@ export function ProductManagementWorkspace() {
       dimensions: `${length} x ${width} cm`,
       // The first image is the one edited here; any further images are kept.
       imageUrls: draft.image ? [draft.image, ...(editing?.imageUrls.slice(1) ?? [])] : [],
+      pincodes: draft.restricted ? [...draft.pincodes].sort() : [],
       updatedAt: nowIso(),
     };
 
@@ -204,6 +225,7 @@ export function ProductManagementWorkspace() {
     { label: "Subcategory", value: subNameOf(p.categoryId) },
     { label: "Description", value: p.description },
     { label: "Status", value: <Pill value={p.status} /> },
+    { label: "Available PIN codes", value: availability(p) },
     { label: "Weight (kg)", value: p.weightGrams ? String(p.weightGrams / 1000) : "" },
     { label: "Length (cm)", value: p.lengthCm ? String(p.lengthCm) : "" },
     { label: "Width (cm)", value: p.widthCm ? String(p.widthCm) : "" },
@@ -265,6 +287,12 @@ export function ProductManagementWorkspace() {
           { id: "stock", header: "Stock", align: "right", sortValue: (p) => p.stock, cell: (p) => <span className="tabular-nums">{p.stock}</span> },
           { id: "cost", header: "Avg. Buying Cost", hideBelow: "lg", align: "right", sortValue: (p) => p.costPrice, cell: (p) => <span className="tabular-nums">{inr(p.costPrice)}</span> },
           { id: "price", header: "Selling Price", align: "right", sortValue: (p) => p.price, cell: (p) => <span className="tabular-nums">{inr(p.price)}</span> },
+          {
+            id: "pincodes",
+            header: "PIN Codes",
+            hideBelow: "lg",
+            cell: (p) => <span title={availability(p)}>{p.pincodes?.length ? `${p.pincodes.length} selected` : "All"}</span>,
+          },
           { id: "status", header: "Status", hideBelow: "md", cell: (p) => <Pill value={p.status} /> },
         ]}
         rowActions={(p) => (
@@ -347,6 +375,50 @@ export function ProductManagementWorkspace() {
             <Field label="Status">
               <SelectBox aria-label="Status" value={draft.status} onChange={(v) => setField("status", v as Product["status"])} options={["Active", "Inactive"]} />
             </Field>
+          </Section>
+
+          <Section title="Availability by PIN Code">
+            <Field label="Available in">
+              <SelectBox
+                aria-label="Available in"
+                value={draft.restricted ? "selected" : "all"}
+                onChange={(v) => {
+                  setField("restricted", v === "selected");
+                  setErrors((cur) => ({ ...cur, pincodes: undefined }));
+                }}
+                options={[
+                  { value: "all", label: "All delivery areas" },
+                  { value: "selected", label: "Selected PIN codes" },
+                ]}
+              />
+            </Field>
+            {draft.restricted ? (
+              <Field
+                label="PIN Codes"
+                required
+                error={errors.pincodes}
+                hint={pincodeOptions.length === 0 ? "No active PIN codes. Add them on the Pincodes page first." : `${draft.pincodes.length} selected`}
+                className="sm:col-span-2"
+              >
+                <div role="group" aria-label="PIN Codes" className="border-border grid max-h-40 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
+                  {pincodeOptions.map((o) => (
+                    <label key={o.pincode} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={draft.pincodes.includes(o.pincode)}
+                        onChange={(e) =>
+                          setField(
+                            "pincodes",
+                            e.target.checked ? [...draft.pincodes, o.pincode] : draft.pincodes.filter((x) => x !== o.pincode),
+                          )
+                        }
+                      />
+                      {o.label}
+                    </label>
+                  ))}
+                </div>
+              </Field>
+            ) : null}
           </Section>
 
           <Section title="Shipping Details">

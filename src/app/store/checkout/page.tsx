@@ -23,7 +23,7 @@ import { useCollection, useSettings } from "@/hooks/use-collection";
 import { placeOrder } from "@/lib/frontend-services/actions";
 import { inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
-import { NOT_SERVICEABLE_MESSAGE, isServiceablePincode } from "@/lib/frontend-services/pincodes";
+import { NOT_SERVICEABLE_MESSAGE, isAvailableAt, isServiceablePincode } from "@/lib/frontend-services/pincodes";
 import type { Address } from "@/types/commerce";
 
 const PAYMENTS = [
@@ -94,6 +94,13 @@ function CheckoutContent() {
 
   const unserviceable = Boolean(ship) && !isServiceablePincode(ship!.pincode, pincodes);
 
+  const undeliverable = ship
+    ? cart.items.filter((i) => !isAvailableAt(i.product, ship.pincode))
+    : [];
+  const undeliverableMessage = undeliverable.length
+    ? `Not available at PIN code ${ship!.pincode}: ${undeliverable.map((i) => i.product.name).join(", ")}. Remove these items or choose another address.`
+    : "";
+
   // GP-03: the delivery state decides CGST + SGST or IGST in the order summary.
   const { setDeliveryState } = cart;
   const shipState = ship?.state ?? "";
@@ -127,6 +134,7 @@ function CheckoutContent() {
     setError("");
     if (!ship) return setError("Add a delivery address to continue.");
     if (unserviceable) return setError(NOT_SERVICEABLE_MESSAGE);
+    if (undeliverableMessage) return setError(undeliverableMessage);
     if (!bill) return setError("Select a billing address.");
     if (!chosen)
       return setError(
@@ -201,6 +209,11 @@ function CheckoutContent() {
             {unserviceable ? (
               <p role="alert" className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {NOT_SERVICEABLE_MESSAGE}
+              </p>
+            ) : null}
+            {!unserviceable && undeliverableMessage ? (
+              <p role="alert" className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                {undeliverableMessage}
               </p>
             ) : null}
             {adding ? (
@@ -349,7 +362,7 @@ function CheckoutContent() {
           </label>
           <button
             onClick={place}
-            disabled={placing || !accepted || !chosen || unserviceable}
+            disabled={placing || !accepted || !chosen || unserviceable || undeliverable.length > 0}
             className="bg-primary hover:bg-primary-hover flex w-full items-center justify-center gap-2 rounded-md py-3 text-sm font-bold text-white disabled:opacity-70"
           >
             {placing ? (

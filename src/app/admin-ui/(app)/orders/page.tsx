@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { DataGrid } from "@/components/admin/data-grid";
 import { PageHead, Pill, StatCard } from "@/components/admin/kit";
-import { useCollection } from "@/hooks/use-collection";
+import { useCollection, useSettings } from "@/hooks/use-collection";
 import {
   canCancelOrder,
   formatDate,
@@ -26,15 +26,16 @@ const STATUSES: OrderStatus[] = [
   "Delivered",
   "Cancelled",
 ];
-const cancellation = (o: Order) =>
+const cancellation = (o: Order, hours: number) =>
   o.orderStatus === "Cancelled"
     ? "Cancelled"
-    : canCancelOrder(o)
+    : canCancelOrder(o, hours)
       ? "Eligible"
       : "Not eligible";
 
 export default function OrdersPage() {
   const router = useRouter();
+  const [{ cancellationWindowHours }] = useSettings();
   const { items: orders } = useCollection(COLLECTIONS.orders);
   const count = (s: string) => orders.filter((o) => o.orderStatus === s).length;
 
@@ -42,7 +43,7 @@ export default function OrdersPage() {
     <div className="space-y-6">
       <PageHead
         title="Orders"
-        description="Confirmed → Packed → In Transit → Delivered. Cancellation is allowed only before Packed."
+        description="Confirmed → Packed → Out for Delivery → Delivered. Customers can cancel before Packed, within the configured time limit."
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
@@ -136,7 +137,7 @@ export default function OrdersPage() {
             hideBelow: "lg",
             cell: (o) => (
               <span className="text-muted-foreground text-xs">
-                {cancellation(o)}
+                {cancellation(o, cancellationWindowHours)}
               </span>
             ),
           },

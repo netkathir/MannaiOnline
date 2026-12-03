@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowRightIcon,
   CheckCircle2Icon,
   ClipboardListIcon,
   IndianRupeeIcon,
@@ -13,7 +11,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 
-import { useAdminAuth } from "@/components/admin/admin-auth";
+import { AreaChart, DonutChart } from "@/components/admin/charts";
 import {
   PageHead,
   Panel,
@@ -29,6 +27,7 @@ import {
   countsAsSale,
   filterByRange,
   sum,
+  timeSeries,
   type RangeKey,
 } from "@/lib/frontend-services/analytics";
 import { inr, orderStatusLabel } from "@/lib/frontend-services/calc";
@@ -43,24 +42,15 @@ const STATUSES: OrderStatus[] = [
   "Cancelled",
 ];
 
-// FSD Dashboard: "Display product, order, customer, revenue, and order-status summaries
-// with date-based filtering and quick navigation."
-const QUICK_LINKS = [
-  { href: "/admin-ui/products", label: "Products" },
-  { href: "/admin-ui/orders", label: "Orders" },
-  // DISABLED: this application has no separate Inventory module.
-  // { href: "/admin-ui/inventory", label: "Inventory" },
-  { href: "/admin-ui/reports", label: "Reports" },
-];
 
 export default function DashboardPage() {
-  const { allowedMenus } = useAdminAuth();
   const [range, setRange] = useState<RangeKey>("30d");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const { items: allOrders } = useCollection(COLLECTIONS.orders);
   const { items: products } = useCollection(COLLECTIONS.products);
   const { items: customers } = useCollection(COLLECTIONS.customers);
+  const { items: categories } = useCollection(COLLECTIONS.categories);
 
   const custom = Boolean(from || to);
   const invalidRange = Boolean(from && to && from > to);
@@ -75,6 +65,26 @@ export default function DashboardPage() {
   const revenue = sum(sales.map((o) => o.subtotal - o.discount));
   const byStatus = (s: OrderStatus) =>
     orders.filter((o) => o.orderStatus === s).length;
+  // Custom ranges are shown per month, like "All time".
+  const bucketRange = custom ? "all" : range;
+  const ordersTrend = timeSeries(orders, bucketRange, () => 1);
+  const revenueTrend = timeSeries(sales, bucketRange, (o) => o.subtotal - o.discount);
+  const productsByCategory = useMemo(() => {
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    const counts = new Map<string, number>();
+    for (const p of products) {
+      const category = byId.get(p.categoryId);
+      const top = category?.parentId ? byId.get(category.parentId) : category;
+      const name = top?.name ?? "Uncategorised";
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    const sorted = [...counts]
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value);
+    // The chart has six colours; fold the smallest categories together.
+    if (sorted.length <= 6) return sorted;
+    return [...sorted.slice(0, 5), { label: "Other", value: sum(sorted.slice(5).map((d) => d.value)) }];
+  }, [products, categories]);
 
   return (
     <div className="space-y-6">
@@ -183,6 +193,26 @@ export default function DashboardPage() {
         />
       </div>
 
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Panel title="Total Products" description="By category">
+          <DonutChart data={productsByCategory} ariaLabel="Total products by category" />
+        </Panel>
+        <Panel title="Total Orders" description={`${orders.length} in selected range`}>
+          {ordersTrend.length ? (
+            <AreaChart data={ordersTrend} width={340} format={(v) => `${v} order(s)`} ariaLabel="Orders over time" />
+          ) : (
+            <p className="text-muted-foreground text-sm">No orders in this range.</p>
+          )}
+        </Panel>
+        <Panel title="Total Revenue" description={`${inr(revenue)} in selected range`}>
+          {revenueTrend.length ? (
+            <AreaChart data={revenueTrend} width={340} ariaLabel="Revenue over time" />
+          ) : (
+            <p className="text-muted-foreground text-sm">No revenue in this range.</p>
+          )}
+        </Panel>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Registered Users"
@@ -199,7 +229,7 @@ export default function DashboardPage() {
                 o.orderStatus !== "Delivered" && o.orderStatus !== "Cancelled",
             ).length
           }
-          hint="Confirmed, packed or in transit"
+          hint="Confirmed, packed or out for delivery"
           icon={<ClipboardListIcon className="size-4" />}
           tone="warning"
         />
@@ -235,22 +265,6 @@ export default function DashboardPage() {
         </div>
       </Panel>
 
-      <Panel title="Quick navigation">
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {QUICK_LINKS.filter((a) => allowedMenus.includes(a.href)).map((a) => (
-            <Button
-              key={a.href}
-              asChild
-              variant="outline"
-              className="justify-between"
-            >
-              <Link href={a.href}>
-                {a.label} <ArrowRightIcon />
-              </Link>
-            </Button>
-          ))}
-        </div>
-      </Panel>
     </div>
   );
 }

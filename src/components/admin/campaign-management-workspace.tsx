@@ -188,7 +188,7 @@ export function CampaignManagementWorkspace() {
     <div className="space-y-6">
       <PageHead
         title="Campaign Management"
-        description="Promotional campaigns shown on the customer homepage. Only Active campaigns between their start and end date and time are displayed, in ascending Sort Order."
+        description="Promotional campaign records. Campaigns are not currently displayed on the Customer Portal."
         actions={
           <Button onClick={openAdd}>
             <PlusIcon /> Add Campaign
@@ -321,10 +321,10 @@ export function CampaignManagementWorkspace() {
           <Field label="Button Link" error={errors.buttonLink} hint="A full URL or an internal route such as /store/products.">
             <Input value={draft.buttonLink} aria-label="Button Link" aria-invalid={Boolean(errors.buttonLink)} onChange={(e) => setField("buttonLink", e.target.value)} />
           </Field>
-          <Field label="Start Date & Time" required error={errors.startAt} hint="The campaign appears on the homepage from this time.">
+          <Field label="Start Date & Time" required error={errors.startAt} hint="The campaign starts at this time.">
             <Input type="datetime-local" value={draft.startAt} aria-label="Start Date & Time" aria-invalid={Boolean(errors.startAt)} onChange={(e) => setField("startAt", e.target.value)} />
           </Field>
-          <Field label="End Date & Time" required error={errors.endAt} hint="The campaign stops appearing after this time.">
+          <Field label="End Date & Time" required error={errors.endAt} hint="The campaign ends at this time.">
             <Input type="datetime-local" value={draft.endAt} min={draft.startAt || undefined} aria-label="End Date & Time" aria-invalid={Boolean(errors.endAt)} onChange={(e) => setField("endAt", e.target.value)} />
           </Field>
           <Field label="Sort Order" error={errors.sortOrder} hint="Lower numbers are shown first.">

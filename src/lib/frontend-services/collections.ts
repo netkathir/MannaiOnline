@@ -79,6 +79,7 @@ export const CART_KEY = PREFIX + "cart";
 export const RECENT_KEY = PREFIX + "recent";
 export const CUSTOMER_SESSION_KEY = PREFIX + "customer-session";
 export const ADMIN_SESSION_KEY = PREFIX + "admin-session";
+export const PINCODE_KEY = PREFIX + "selected-pincode";
 export const CHECKOUT_PREFS_KEY = PREFIX + "checkout-prefs";
 
 function readJson<T>(key: string): T | null {

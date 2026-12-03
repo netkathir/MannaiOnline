@@ -69,6 +69,8 @@ export interface Product {
   widthCm?: number;
   heightCm?: number;
   imageUrls: string[];
+  /** PIN codes where the product is sold; absent or empty means every serviceable area. */
+  pincodes?: string[];
   tags: string[];
   rating: number;
   reviewCount: number;
@@ -265,15 +267,34 @@ export interface PromoCode {
   active: boolean;
 }
 
+export type RefundStatus = "Initiated" | "Processing" | "Completed" | "Failed";
+
+/** Audit entry: who moved a refund to which status, and when. */
+export interface RefundEvent {
+  status: RefundStatus;
+  at: string;
+  by: string;
+  note: string;
+}
+
 export interface Refund {
   id: string;
   orderId: string;
   customerName: string;
   amount: number;
   reason: string;
-  status: "Pending" | "Approved" | "Processed" | "Rejected";
+  status: RefundStatus;
   requestedAt: string;
   note: string;
+  /** The original payment being refunded. */
+  paymentTransactionId?: string;
+  /** Reference issued by the gateway (or entered during reconciliation). */
+  gatewayRefundId?: string;
+  updatedAt?: string;
+  completedAt?: string;
+  attempts?: number;
+  failureReason?: string;
+  history?: RefundEvent[];
 }
 
 export interface Invoice {
@@ -487,6 +508,8 @@ export interface StoreSettings {
   organizationAddress: string;
   // Module 1.3 - Global Parameters / Configuration
   maxOrderQuantity: number;
+  /** Hours after placement in which a customer may cancel; 0 switches cancellation off. */
+  cancellationWindowHours: number;
   gstEnabled: boolean;
   pickupPincode: string;
   razorpayKeyId: string;

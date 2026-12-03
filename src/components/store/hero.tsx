@@ -62,14 +62,26 @@ export function Hero() {
           ) : null}
         </div>
         <div className="mx-auto w-full max-w-md">
-          <div className="ring-primary/20 aspect-[3/2] overflow-hidden rounded-xl bg-white/5 p-2.5 shadow-2xl ring-1">
+          <div className="ring-primary/20 overflow-hidden rounded-xl bg-white/5 p-2.5 shadow-2xl ring-1">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
             {count > 0 ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={current?.imageUrl.trim()}
-                alt={current?.title ?? "Banner"}
-                className="size-full rounded-lg object-cover"
-              />
+              // The whole image is shown (never cropped or stretched); a blurred
+              // copy fills whatever space its aspect ratio leaves.
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={current?.imageUrl.trim()}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={current?.imageUrl.trim()}
+                  alt={current?.title ?? "Banner"}
+                  className="relative size-full object-contain"
+                />
+              </>
             ) : (
               <Image
                 src={HERO_IMAGE}
@@ -77,9 +89,10 @@ export function Hero() {
                 width={1000}
                 height={667}
                 preload
-                className="size-full rounded-lg object-cover"
+                className="size-full object-contain"
               />
             )}
+            </div>
           </div>
           {count > 1 ? (
             <div className="mt-3 flex justify-center gap-2" aria-label="Hero banners">

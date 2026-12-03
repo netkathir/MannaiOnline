@@ -51,7 +51,7 @@ export default function TermsPage() {
           <h2 className="pt-2 text-lg font-bold text-slate-900">Orders &amp; payment</h2>
           <p>An order is confirmed once online payment is verified. Prices are in Indian Rupees and exclude GST and delivery, which are shown at checkout.</p>
           <h2 className="pt-2 text-lg font-bold text-slate-900">Cancellation &amp; refunds</h2>
-          <p>Orders may be cancelled only before they reach the Packing stage. Refunds are available for eligible cancellations only. After Packing, cancellation and refunds are not permitted under these terms.</p>
+          <p>Orders may be cancelled only within the cancellation time limit shown on your order, and only before they are packed. Refunds are available for eligible cancellations only. Once the time limit has passed or the order is packed, cancellation and refunds are not permitted under these terms.</p>
           <h2 className="pt-2 text-lg font-bold text-slate-900">Delivery, installation &amp; warranty</h2>
           <p>Large appliances and furniture are delivered to your doorstep by our team or courier partner. Installation and demo for appliances, and assembly for furniture, are scheduled after delivery. Manufacturer warranty applies as per the brand&apos;s terms; please retain your GST invoice.</p>
           <h2 className="pt-2 text-lg font-bold text-slate-900">Enquiries</h2>

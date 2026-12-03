@@ -26,18 +26,21 @@ const COLORS = [
 export function AreaChart({
   data,
   height = 220,
+  width = 640,
   format = inr,
   ariaLabel,
 }: {
   data: Point[];
   height?: number;
+  /** viewBox width; use a smaller one in narrow panels so labels stay legible. */
+  width?: number;
   format?: (v: number) => string;
   ariaLabel: string;
 }) {
   const gradId = useId();
   const [hover, setHover] = useState<number | null>(null);
-  const W = 640;
-  const pad = { l: 8, r: 8, t: 12, b: 24 };
+  const W = width;
+  const pad = { l: 20, r: 20, t: 12, b: 24 };
   const max = Math.max(1, ...data.map((d) => d.value));
   const innerW = W - pad.l - pad.r;
   const innerH = height - pad.t - pad.b;
@@ -47,7 +50,7 @@ export function AreaChart({
   const area = data.length
     ? `${line} L${x(data.length - 1).toFixed(1)},${pad.t + innerH} L${x(0).toFixed(1)},${pad.t + innerH} Z`
     : "";
-  const step = Math.max(1, Math.ceil(data.length / 7));
+  const step = Math.max(1, Math.ceil(data.length / (W < 500 ? 4 : 7)));
   const active = hover !== null ? data[hover] : null;
 
   return (

@@ -8,9 +8,14 @@ import { DetailGrid, PageHead, Panel, Pill } from "@/components/admin/kit";
 import { EmptyState } from "@/components/shared/empty-state";
 import { OrderStatusWorkflow } from "@/components/admin/order-status-workflow";
 import { Button } from "@/components/ui/button";
-import { useCollection } from "@/hooks/use-collection";
+import { toast } from "sonner";
+
+import { useAdminAuth } from "@/components/admin/admin-auth";
+import { RefundDetails } from "@/components/shared/refund-details";
+import { useCollection, useSettings } from "@/hooks/use-collection";
+import { initiateRefund } from "@/lib/frontend-services/refunds";
 import {
-  canCancelOrder,
+  cancellationBlockReason,
   formatDate,
   formatDateTime,
   inr,
@@ -31,6 +36,9 @@ export default function OrderDetailPage({
   const { orderId } = use(params);
   const { items: orders } = useCollection(COLLECTIONS.orders);
   const { items: invoices } = useCollection(COLLECTIONS.invoices);
+  const { items: refunds } = useCollection(COLLECTIONS.refunds);
+  const [{ cancellationWindowHours }] = useSettings();
+  const { session } = useAdminAuth();
   const order = orders.find((o) => o.id === orderId);
   const invoice = invoices.find((i) => i.orderId === orderId);
 
@@ -48,7 +56,8 @@ export default function OrderDetailPage({
     );
   }
 
-  const eligible = canCancelOrder(order);
+  const blocked = cancellationBlockReason(order, cancellationWindowHours);
+  const orderRefunds = refunds.filter((r) => r.orderId === order.id);
   const s = order.shipment;
   const gstHalf = Math.round(order.tax / 2);
   const cgstAmount = order.cgst ?? gstHalf;
@@ -262,24 +271,47 @@ export default function OrderDetailPage({
               ]}
             />
           </Panel>
+          {orderRefunds.length > 0 || (order.orderStatus === "Cancelled" && order.paymentStatus === "Paid") ? (
+            <Panel
+              title="Refund"
+              actions={
+                <Button asChild variant="ghost" size="sm">
+                  <Link href="/admin-ui/refunds">Manage refunds</Link>
+                </Button>
+              }
+            >
+              {orderRefunds.length > 0 ? (
+                <div className="space-y-4">
+                  {orderRefunds.map((r) => (
+                    <RefundDetails key={r.id} refund={r} audit />
+                  ))}
+                </div>
+              ) : (
+                <Button
+                  onClick={() => {
+                    const result = initiateRefund(order.id, session?.name ?? "Admin");
+                    if (result.ok) toast.success(result.message);
+                    else toast.error(result.message);
+                  }}
+                >
+                  Initiate refund
+                </Button>
+              )}
+            </Panel>
+          ) : null}
           <Panel title="Cancellation eligibility">
             {order.orderStatus === "Cancelled" ? (
               <p className="text-sm">
                 Cancelled. Reason: {order.cancelReason || "-"}
               </p>
-            ) : eligible ? (
-              <p className="text-sm">
-                <span className="font-medium">Eligible.</span> The customer can
-                cancel this order until it reaches Packed, and a refund is
-                available for an eligible cancellation.
+            ) : blocked ? (
+              <p className="text-muted-foreground text-sm">
+                <span className="text-foreground font-medium">Not eligible.</span> {blocked}
               </p>
             ) : (
-              <p className="text-muted-foreground text-sm">
-                <span className="text-foreground font-medium">
-                  Not eligible.
-                </span>{" "}
-                Cancellation and refund are not permitted after Packed. Any
-                refund is handled externally.
+              <p className="text-sm">
+                <span className="font-medium">Eligible.</span> The customer can cancel within{" "}
+                {cancellationWindowHours} hour(s) of placing the order, until it is packed.
               </p>
             )}
           </Panel>

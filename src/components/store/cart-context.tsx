@@ -4,6 +4,8 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 
 import { useCollection, useSettings } from "@/hooks/use-collection";
 import { usePersistedJson } from "@/hooks/use-persisted-json";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import { calcShipping, evaluatePromo } from "@/lib/frontend-services/calc";
 import { calcGst, type GstBreakdown } from "@/lib/frontend-services/gst";
 import { CART_KEY, COLLECTIONS } from "@/lib/frontend-services/collections";
@@ -58,6 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { items: products } = useCollection(COLLECTIONS.products);
   const { items: promos } = useCollection(COLLECTIONS.promos);
   const [settings] = useSettings();
+  const [pincode] = useSelectedPincode();
 
   const maxPerOrder = settings.maxOrderQuantity > 0 ? settings.maxOrderQuantity : Number.MAX_SAFE_INTEGER;
 
@@ -85,6 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (id, qty = 1) => {
       const p = products.find((x) => x.id === id);
       if (!p) return { ok: false, message: "Product not found." };
+      if (!isAvailableAt(p, pincode)) return { ok: false, message: `This product is not available at PIN code ${pincode}.` };
       const available = p.stock - p.reserved;
       const current = state.lines.find((l) => l.id === id)?.qty ?? 0;
       if (available <= 0) return { ok: false, message: "This product is out of stock." };
@@ -96,7 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }));
       return { ok: true, message: `${p.name} added to cart.` };
     },
-    [products, state.lines, update, maxPerOrder],
+    [products, state.lines, update, maxPerOrder, pincode],
   );
 
   const setQty = useCallback(

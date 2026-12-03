@@ -9,10 +9,13 @@ import { RequireCustomer } from "@/components/store/require-customer";
 import { useCart } from "@/components/store/cart-context";
 import { ProductThumb } from "@/components/shared/product-thumb";
 import { resolveProductImage } from "@/lib/product-images";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import { inr } from "@/lib/frontend-services/calc";
 
 function CartContent() {
   const c = useCart();
+  const [pincode] = useSelectedPincode();
   if (c.items.length === 0) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
@@ -36,6 +39,7 @@ function CartContent() {
                 <div className="min-w-0 flex-1">
                   <Link href={`/store/products/${p.id}`} className="line-clamp-2 font-medium hover:underline">{p.name}</Link>
                   <p className="text-xs text-slate-500">{inr(p.price)} each · SKU {p.sku}</p>
+                  {!isAvailableAt(p, pincode) ? <p className="text-xs font-medium text-rose-600">Not available at PIN code {pincode}</p> : null}
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <div className="flex items-center rounded-md border border-slate-300" role="group" aria-label={`Quantity for ${p.name}`}>
                       <button aria-label="Decrease quantity" className="p-2 disabled:opacity-40" disabled={qty <= 1} onClick={() => c.setQty(p.id, qty - 1)}><Minus className="size-3.5" /></button>

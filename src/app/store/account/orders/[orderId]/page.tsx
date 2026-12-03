@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { InvoiceDocument } from "@/components/shared/invoice-document";
@@ -10,9 +10,10 @@ import { OrderTimeline } from "@/components/shared/order-timeline";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { Pill } from "@/components/admin/kit";
 import { useAuth } from "@/components/store/auth-context";
-import { useCollection } from "@/hooks/use-collection";
+import { RefundDetails } from "@/components/shared/refund-details";
+import { useCollection, useSettings } from "@/hooks/use-collection";
 import { cancelOrder } from "@/lib/frontend-services/actions";
-import { canCancelOrder, formatDate, inr } from "@/lib/frontend-services/calc";
+import { cancellationBlockReason, formatDate, formatDateTime, inr, orderStatusLabel } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
 
 export default function OrderDetailsPage({
@@ -26,6 +27,14 @@ export default function OrderDetailsPage({
   const { items: invoices } = useCollection(COLLECTIONS.invoices);
   const [showInvoice, setShowInvoice] = useState(false);
   const [reason, setReason] = useState("");
+  const [settings] = useSettings();
+  const { items: refunds } = useCollection(COLLECTIONS.refunds);
+  // Re-checked every 15s so the option disables itself when the window closes.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const order = items.find(
     (o) => o.id === orderId && o.customerId === customer?.id,
   );
@@ -45,6 +54,10 @@ export default function OrderDetailsPage({
   }
   const invoice = invoices.find((i) => i.orderId === order.id);
   const a = order.shippingAddress;
+  const orderRefunds = refunds.filter((r) => r.orderId === order.id);
+  const hours = settings.cancellationWindowHours;
+  const blocked = cancellationBlockReason(order, hours, now);
+  const deadline = new Date(new Date(order.createdAt).getTime() + hours * 3_600_000);
 
   return (
     <div className="space-y-5">
@@ -61,7 +74,7 @@ export default function OrderDetailsPage({
             Placed {formatDate(order.createdAt)}
           </p>
         </div>
-        <Pill value={order.orderStatus} />
+        <Pill value={orderStatusLabel(order.orderStatus)} />
       </div>
 
       <section className="rounded-lg border border-slate-200 bg-white p-5 print:hidden">
@@ -167,26 +180,36 @@ export default function OrderDetailsPage({
               </p>
             )}
           </div>
+          {orderRefunds.map((r) => (
+            <div key={r.id}>
+              <h2 className="mb-1 font-bold">Refund</h2>
+              <RefundDetails refund={r} />
+            </div>
+          ))}
           {order.orderStatus === "Cancelled" ? (
             <p className="rounded-md bg-rose-50 p-3 text-rose-700">
-              Cancelled. Reason: {order.cancelReason || "-"}. A refund will be
-              issued to your original payment method.
+              Cancelled. Reason: {order.cancelReason || "-"}.
             </p>
-          ) : canCancelOrder(order) ? (
+          ) : (
             <div className="space-y-2">
               <p className="text-xs text-slate-500">
-                You can cancel this order until it reaches Packing.
+                {blocked ?? `You can cancel this order until ${formatDateTime(deadline.toISOString())}, as long as it has not been packed.`}
               </p>
-              <input
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Reason (optional)"
-                aria-label="Cancellation reason"
-                className="w-full rounded-md border border-slate-300 px-3 py-2"
-              />
+              {blocked ? null : (
+                <input
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Reason (optional)"
+                  aria-label="Cancellation reason"
+                  className="w-full rounded-md border border-slate-300 px-3 py-2"
+                />
+              )}
               <ConfirmDialog
                 trigger={
-                  <button className="rounded-md border border-rose-300 px-4 py-2 font-semibold text-rose-700 hover:bg-rose-50">
+                  <button
+                    disabled={Boolean(blocked)}
+                    className="rounded-md border border-rose-300 px-4 py-2 font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
                     Cancel order
                   </button>
                 }
@@ -195,17 +218,12 @@ export default function OrderDetailsPage({
                 confirmLabel="Cancel order"
                 variant="destructive"
                 onConfirm={() => {
-                  const r = cancelOrder(order.id, reason.trim());
+                  const r = cancelOrder(order.id, reason.trim(), customer?.id ?? "");
                   if (r.ok) toast.success(r.message);
                   else toast.error(r.message);
                 }}
               />
             </div>
-          ) : (
-            <p className="text-xs text-slate-500">
-              This order is already being processed, so it can no longer be
-              cancelled.
-            </p>
           )}
         </section>
       </div>

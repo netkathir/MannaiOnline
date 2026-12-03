@@ -41,11 +41,15 @@ export interface Bucket {
 }
 
 export function salesSeries(orders: readonly Order[], range: RangeKey): Bucket[] {
-  const sales = orders.filter(countsAsSale);
-  if (sales.length === 0) return [];
+  return timeSeries(orders.filter(countsAsSale), range, (o) => o.total);
+}
+
+/** Sums `valueOf` per day (short ranges) or per month, oldest first. */
+export function timeSeries(orders: readonly Order[], range: RangeKey, valueOf: (o: Order) => number): Bucket[] {
+  if (orders.length === 0) return [];
   const byDay = range === "7d" || range === "30d";
   const map = new Map<string, { label: string; value: number; key: number }>();
-  for (const o of sales) {
+  for (const o of orders) {
     const d = new Date(o.createdAt);
     const key = byDay
       ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
@@ -54,7 +58,7 @@ export function salesSeries(orders: readonly Order[], range: RangeKey): Bucket[]
       ? d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", timeZone: "UTC" })
       : d.toLocaleDateString("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
     const cur = map.get(String(key)) ?? { label, value: 0, key };
-    cur.value += o.total;
+    cur.value += valueOf(o);
     map.set(String(key), cur);
   }
   return [...map.values()].sort((a, b) => a.key - b.key).map(({ label, value }) => ({ label, value }));

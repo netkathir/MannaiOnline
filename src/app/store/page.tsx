@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
-import { CampaignsSection } from "@/components/store/campaigns-section";
 import { CategoryGrid } from "@/components/store/category-grid";
 import { Hero } from "@/components/store/hero";
 import { ProductCard } from "@/components/store/product-card";
 import { TrustStrip } from "@/components/store/trust-strip";
 import { useCollection } from "@/hooks/use-collection";
+import { useSelectedPincode } from "@/hooks/use-selected-pincode";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
+import { isAvailableAt } from "@/lib/frontend-services/pincodes";
 import type { Category, Product } from "@/types/commerce";
 
 const PRODUCT_SECTIONS = [
@@ -116,6 +117,7 @@ function ShopByRoom(): ReactNode {
 export default function HomePage() {
   const { items: allProducts } = useCollection(COLLECTIONS.products);
   const { items: categories } = useCollection(COLLECTIONS.categories);
+  const [pincode] = useSelectedPincode();
   const groupedProducts = useMemo(() => {
     const categoriesById = new Map<string, Category>(
       categories.map((category) => [category.id, category]),
@@ -128,7 +130,7 @@ export default function HomePage() {
     };
 
     for (const product of allProducts) {
-      if (product.status !== "Active") continue;
+      if (product.status !== "Active" || !isAvailableAt(product, pincode)) continue;
       const path = categoryPath(product.categoryId, categoriesById);
       const section = sectionForCategoryPath(path);
       if (section) groups[section].push(product);
@@ -144,14 +146,13 @@ export default function HomePage() {
     }
 
     return groups;
-  }, [allProducts, categories]);
+  }, [allProducts, categories, pincode]);
 
   return (
     <>
       <Hero />
       <TrustStrip />
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:space-y-10">
-        <CampaignsSection />
         <CategoryGrid />
         <ShopByRoom />
         {PRODUCT_SECTIONS.map((section) => (
@@ -171,20 +172,6 @@ export default function HomePage() {
               Share your floor plan and wish list. We will put together the right appliances and furniture,
               with a special bulk price, delivery and installation.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/store/projects"
-              className="bg-primary hover:bg-primary-hover inline-flex items-center gap-2 rounded-md px-6 py-3 text-sm font-bold"
-            >
-              Plan My Project <ArrowRight className="size-4" />
-            </Link>
-            <Link
-              href="/store/research"
-              className="inline-flex items-center gap-2 rounded-md border border-white/40 px-6 py-3 text-sm font-bold hover:bg-white/10"
-            >
-              Free Home Consultation
-            </Link>
           </div>
         </div>
       </section>

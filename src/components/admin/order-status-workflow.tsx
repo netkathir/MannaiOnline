@@ -264,7 +264,7 @@ export function OrderStatusWorkflow({
             <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-muted-foreground text-xs">
                 Both courier partner and AWB number are required to mark this
-                order in transit.
+                order out for delivery.
               </p>
               <Button
                 type="submit"
