@@ -71,7 +71,12 @@ function formatCountdown(totalSeconds: number): string {
 export function VerifyTwoFactorForm({ challenge: initialChallenge }: VerifyTwoFactorFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [formError, setFormError] = useState<string | null>(null);
+  // A one-time code can already have expired by the time the page loads.
+  const [formError, setFormError] = useState<string | null>(() =>
+    initialChallenge.method !== "AUTHENTICATOR" && secondsUntil(initialChallenge.expiresAt) === 0
+      ? ERROR_MESSAGES.TWO_FACTOR_CODE_EXPIRED
+      : null,
+  );
   const [challenge, setChallenge] = useState(initialChallenge);
   const [secondsLeft, setSecondsLeft] = useState(() => secondsUntil(initialChallenge.expiresAt));
 
@@ -97,15 +102,8 @@ export function VerifyTwoFactorForm({ challenge: initialChallenge }: VerifyTwoFa
     const isOtp = challenge.method === "EMAIL" || challenge.method === "SMS";
     let markedExpired = secondsUntil(challenge.expiresAt) === 0;
 
-    setSecondsLeft(secondsUntil(challenge.expiresAt));
-
     if (!isOtp) {
       return;
-    }
-
-    if (markedExpired) {
-      reset({ code: "", challengePublicId: challenge.challengePublicId });
-      setFormError(ERROR_MESSAGES.TWO_FACTOR_CODE_EXPIRED);
     }
 
     const timer = window.setInterval(() => {
@@ -189,6 +187,7 @@ export function VerifyTwoFactorForm({ challenge: initialChallenge }: VerifyTwoFa
 
       reset({ code: "", challengePublicId: result.data.challengePublicId });
       setChallenge(result.data);
+      setSecondsLeft(secondsUntil(result.data.expiresAt));
     });
   };
 
@@ -209,6 +208,7 @@ export function VerifyTwoFactorForm({ challenge: initialChallenge }: VerifyTwoFa
       reset({ code: "", challengePublicId: result.data.challengePublicId });
       setFormError(null);
       setChallenge(result.data);
+      setSecondsLeft(secondsUntil(result.data.expiresAt));
     });
   };
 

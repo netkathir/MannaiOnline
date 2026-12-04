@@ -300,7 +300,7 @@ function SearchBox() {
         placeholder="Search refrigerators, sofas, TVs..."
         aria-label="Search products"
         autoComplete="off"
-        className="min-w-0 flex-1 bg-transparent px-3 pr-16 text-sm text-[#14261a] outline-none placeholder:text-[#64748B]"
+        className="min-w-0 flex-1 bg-transparent pr-9 pl-3 text-sm text-[#14261a] outline-none placeholder:text-[#64748B]"
       />
       <SearchClearButton
         values={[q || appliedQ]}
