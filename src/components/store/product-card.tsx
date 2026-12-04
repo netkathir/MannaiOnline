@@ -1,19 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { memo } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAuth } from "@/components/store/auth-context";
 import { useCart } from "@/components/store/cart-context";
 import { ProductThumb } from "@/components/shared/product-thumb";
 import { resolveProductImage } from "@/lib/product-images";
 import { useCollection } from "@/hooks/use-collection";
 import { inr } from "@/lib/frontend-services/calc";
 import { COLLECTIONS } from "@/lib/frontend-services/collections";
-import { quoteLinkFor } from "@/lib/quote-link";
 import type { Product } from "@/types/commerce";
 
 function ProductCardBase({
@@ -24,14 +22,12 @@ function ProductCardBase({
   showBrand?: boolean;
 }) {
   const { add, items } = useCart();
-  const { customer } = useAuth();
   const router = useRouter();
   const { items: categories } = useCollection(COLLECTIONS.categories);
   const available = Math.max(0, p.stock - p.reserved);
   const inCart = items.find((i) => i.product.id === p.id)?.qty ?? 0;
   const catName = categories.find((c) => c.id === p.categoryId)?.name ?? "";
   const detailHref = `/store/products/${p.id}`;
-  const quoteHref = quoteLinkFor(p, Boolean(customer));
 
   function onAdd() {
     const r = add(p.id);
@@ -91,29 +87,19 @@ function ProductCardBase({
         </p>
 
         <div className="mt-auto flex items-center gap-1.5 pt-1.5">
-          {available === 0 ? (
-            <Link
-              href={quoteHref}
-              aria-label={`Request a quote for ${p.name}`}
-              className="bg-primary hover:bg-primary-hover focus-visible:ring-primary/40 flex min-h-8 flex-1 items-center justify-center rounded-md px-1 text-[10px] font-bold text-white focus-visible:ring-2 focus-visible:outline-none sm:text-[11px]"
-            >
-              Request a quote
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={onAdd}
-              className="bg-primary hover:bg-primary-hover focus-visible:ring-primary/40 flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-md px-1 text-[10px] font-bold text-white focus-visible:ring-2 focus-visible:outline-none sm:text-[11px]"
-            >
-              <ShoppingCart
-                className="size-3 shrink-0 sm:size-3.5"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 truncate">
-                {inCart > 0 ? `Add more (${inCart})` : "Add to Cart"}
-              </span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={onAdd}
+            className="bg-primary hover:bg-primary-hover focus-visible:ring-primary/40 flex min-h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-md px-1 text-[10px] font-bold text-white focus-visible:ring-2 focus-visible:outline-none sm:text-[11px]"
+          >
+            <ShoppingCart
+              className="size-3 shrink-0 sm:size-3.5"
+              aria-hidden="true"
+            />
+            <span className="min-w-0 truncate">
+              {inCart > 0 ? `Add more (${inCart})` : "Add to Cart"}
+            </span>
+          </button>
         </div>
       </div>
     </article>

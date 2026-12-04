@@ -66,7 +66,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             : result.data.redirectTo;
 
       // Full page load so the session cookie is always applied.
-      window.location.href = preferred;
+      window.location.assign(preferred);
     } catch {
       setFormError("Unable to sign in. Please try again.");
       setIsPending(false);
