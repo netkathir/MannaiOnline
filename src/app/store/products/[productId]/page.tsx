@@ -6,7 +6,6 @@ import { use, useEffect, useState } from "react";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 
-import { useAuth } from "@/components/store/auth-context";
 import { useCart } from "@/components/store/cart-context";
 import { ProductCard } from "@/components/store/product-card";
 import { ProductThumb } from "@/components/shared/product-thumb";
@@ -20,7 +19,6 @@ import {
   resolveGalleryIndexes,
   resolveProductImage,
 } from "@/lib/product-images";
-import { quoteLinkFor } from "@/lib/quote-link";
 
 const NO_RECENT: string[] = [];
 
@@ -34,7 +32,6 @@ export default function ProductDetailPage({
   const { items: products } = useCollection(COLLECTIONS.products);
   const { items: categories } = useCollection(COLLECTIONS.categories);
   const { add, maxPerOrder } = useCart();
-  const { customer } = useAuth();
   const [recent, updateRecent] = usePersistedJson<string[]>(
     RECENT_KEY,
     NO_RECENT,
@@ -195,7 +192,7 @@ export default function ProductDetailPage({
             <p role="alert" className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700">
               Not available at PIN code {pincode}. Choose another delivery location to buy this product.
             </p>
-          ) : available > 0 ? (
+          ) : (
             <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-2 sm:flex">
               <div
                 className="flex h-10 items-center rounded-md border border-slate-300"
@@ -219,7 +216,7 @@ export default function ProductDetailPage({
                 <button
                   aria-label="Increase quantity"
                   className="px-2.5 py-2 disabled:opacity-40"
-                  disabled={qty >= Math.min(available, maxPerOrder)}
+                  disabled={qty >= Math.min(Math.max(available, 1), maxPerOrder)}
                   onClick={() => setQty((q) => q + 1)}
                 >
                   <Plus className="size-4" />
@@ -238,14 +235,6 @@ export default function ProductDetailPage({
                 Buy now
               </button>
             </div>
-          ) : (
-            <Link
-              href={quoteLinkFor(product, Boolean(customer))}
-              aria-label={`Request a quote for ${product.name}`}
-              className="bg-primary hover:bg-primary-hover inline-flex h-10 items-center justify-center rounded-md px-5 text-sm font-bold text-white"
-            >
-              Request a quote
-            </Link>
           )}
           <section className="mt-1 border-t border-slate-200">
             <div
